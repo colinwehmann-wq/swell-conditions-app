@@ -7,6 +7,7 @@ ships as icon + number + label, never colour alone.
 import datetime
 import html
 import json
+import re
 from urllib.parse import urlparse
 
 from sources import words
@@ -168,6 +169,19 @@ def _header(prefix):
     )
 
 
+_TOKEN_OK = re.compile(r"^[0-9a-f]{32}$")
+
+
+def _analytics(payload):
+    """Cloudflare Web Analytics' beacon, or nothing when no valid token is configured. It counts page
+    views without cookies or personal data; the footer says so whenever it is on."""
+    token = payload.get("analytics_token", "")
+    if not isinstance(token, str) or not _TOKEN_OK.match(token):
+        return ""
+    return ('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
+            'data-cf-beacon=\'{"token": "%s"}\'></script>' % token)
+
+
 def _footer(payload):
     s = payload["sources"]
     return (
@@ -181,7 +195,7 @@ def _footer(payload):
         '<p>An open-source project. The scoring, the tests and the roadmap are all in the '
         '<a href="%s">repository</a>. The raw numbers behind every page are in '
         '<a href="%sdata/latest.json">latest.json</a>.</p>'
-        '<p><a href="%sfeedback/">Send feedback</a></p></div>'
+        '<p><a href="%sfeedback/">Send feedback</a></p>%s</div>'
         '<div><h2 class="foot-h">Please note</h2>'
         '<p>Informational only. Forecasts are wrong, buoys go offline, and the ocean is dangerous — '
         'check conditions yourself and surf within your ability.</p></div>'
@@ -189,7 +203,10 @@ def _footer(payload):
         '<p>From Wikimedia Commons, used under Creative Commons licences.</p><ul class="plain">%s</ul></div>'
         '</div></footer>'
         % (esc(s["waves"]), esc(s["tides"]), esc(s["forecast"]), esc(payload["repo_url"]),
-           esc(payload["site_url"].rstrip("/") + "/"), esc(payload["site_url"].rstrip("/") + "/"), _photo_credits(payload))
+           esc(payload["site_url"].rstrip("/") + "/"), esc(payload["site_url"].rstrip("/") + "/"),
+           ('<p class="foot-note">Visits are counted with <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">'
+            'Cloudflare Web Analytics</a>: page views only, no cookies, no personal data.</p>' if _analytics(payload) else ""),
+           _photo_credits(payload))
     )
 
 
@@ -237,7 +254,7 @@ def _shell(title, description, body, prefix, payload, extra_class="", og_slug=No
         '%s<script src="%sassets/site.js" defer></script></body></html>'
         % (esc(title), esc(description), esc(title), esc(description), _og_image(payload, og_slug), _FAVICON, _THEME_BOOT + head_extra,
            "".join('<link rel="stylesheet" href="%sassets/%s">' % (prefix, esc(s)) for s in styles), prefix, esc(extra_class), _header(prefix), body, _footer(payload),
-           "".join('<script src="%sassets/%s" defer></script>' % (prefix, esc(s)) for s in scripts), prefix)
+           "".join('<script src="%sassets/%s" defer></script>' % (prefix, esc(s)) for s in scripts) + _analytics(payload), prefix)
     )
 
 

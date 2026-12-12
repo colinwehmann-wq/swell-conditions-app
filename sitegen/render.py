@@ -178,8 +178,8 @@ def _analytics(payload):
     token = payload.get("analytics_token", "")
     if not isinstance(token, str) or not _TOKEN_OK.match(token):
         return ""
-    return ('<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
-            'data-cf-beacon=\'{"token": "%s"}\'></script>' % token)
+    return ("<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' "
+            "data-cf-beacon='{\"token\": \"%s\"}'></script>" % token)
 
 
 def _footer(payload):

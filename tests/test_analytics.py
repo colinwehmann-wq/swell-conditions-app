@@ -39,7 +39,7 @@ class Analytics(unittest.TestCase):
     def test_a_valid_token_loads_the_beacon_on_every_page(self):
         for name, html in pages(dict(self.base, analytics_token=TOKEN)).items():
             self.assertEqual(html.count(BEACON), 1, name)
-            self.assertIn('data-cf-beacon=\'{"token": "%s"}\'' % TOKEN, html, name)
+            self.assertIn("data-cf-beacon='{\"token\": \"%s\"}'" % TOKEN, html, name)
 
     def test_the_footer_says_what_is_counted_whenever_it_is_on(self):
         html = render.index_page(dict(self.base, analytics_token=TOKEN))

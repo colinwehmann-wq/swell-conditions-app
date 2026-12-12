@@ -1,5 +1,6 @@
 /* The profile page: pick your breaks and what you call ideal, and get an alert about an hour
- * before they line up. Talks to the profile service (worker/); the shape it accepts is
+ * before they line up. The "FOMO guard" section blocks out the times of the week you can't surf, so
+ * you only hear about waves you could catch. Talks to the profile service (worker/); the shape it accepts is
  * worker/src/validate.js.
  *
  * The top half is plain functions (form values <-> a profile) so tests/test_profile_js.py can run
@@ -22,8 +23,24 @@
   var DEFAULTS = {
     breaks: [], height_min: '3', height_max: '8', period_min: '8', wind: 'light', wind_max: '12',
     dir_from: '', dir_to: '', tide_min: '', tide_max: '', lead_min: '60', min_hours: '1',
-    quiet_on: false, quiet_from: '22', quiet_to: '4'
+    quiet_on: false, quiet_from: '22', quiet_to: '4', busy: []
   };
+
+  /* The FOMO guard: busy times are { days: [0 = Monday ... 6 = Sunday], from: hour, to: hour }, in Pacific time,
+     covering `from` up to but not including `to` (which may be 24). */
+  var DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var MAX_BUSY = 14;
+  var NEW_BUSY = { days: [0, 1, 2, 3, 4], from: 9, to: 17 };
+
+  function hourLabel(h) {
+    h = Number(h);
+    if (h === 24 || h === 0) return '12 AM';
+    return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+
+  function copyBusy(list) {
+    return (list || []).map(function (b) { return { days: (b.days || []).slice(), from: b.from, to: b.to }; });
+  }
 
   function num(text) {
     if (text === null || text === undefined) return null;
@@ -71,6 +88,21 @@
       alerts.quiet_to = Number(v.quiet_to);
       if (alerts.quiet_from === alerts.quiet_to) errors.push('Quiet hours need a start and an end that differ.');
     }
+
+    var busy = [];
+    var blocks = v.busy || [];
+    var fail = function (m) { if (errors.indexOf(m) === -1) errors.push(m); };
+    if (blocks.length > MAX_BUSY) fail('That\'s more than ' + MAX_BUSY + ' busy times. Combine some of them.');
+    else {
+      blocks.forEach(function (b) {
+        var days = (b.days || []).map(Number).filter(function (d) { return d >= 0 && d <= 6 && d % 1 === 0; });
+        var from = Number(b.from), to = Number(b.to);
+        if (!days.length) fail('Pick at least one day for each busy time, or remove it.');
+        else if (!(from >= 0 && from <= 23) || !(to >= 1 && to <= 24) || to <= from) fail('Each busy time has to end after it starts, for example 9 AM until 5 PM.');
+        else busy.push({ days: days.filter(function (d, i) { return days.indexOf(d) === i; }).sort(function (x, y) { return x - y; }), from: from, to: to });
+      });
+    }
+    alerts.busy = busy;
 
     if (errors.length) return { errors: errors };
     return {
@@ -136,7 +168,17 @@
     if (al.quiet_from !== null && al.quiet_from !== undefined && al.quiet_to !== null && al.quiet_to !== undefined) {
       v.quiet_on = true; v.quiet_from = String(al.quiet_from); v.quiet_to = String(al.quiet_to);
     }
+    v.busy = copyBusy(al.busy);                    // a profile saved before the FOMO guard has none
     return v;
+  }
+
+  /* After a save: did the service keep the busy times that were sent? An out-of-date service would quietly drop
+     them, and the page should say so instead of reporting a clean save. */
+  function busyKept(sent, stored) {
+    var want = ((sent && sent.alerts && sent.alerts.busy) || []).length;
+    if (!want) return true;
+    var got = stored && stored.alerts && stored.alerts.busy;
+    return Array.isArray(got) && got.length === want;
   }
 
   /* "swell-ab12..." -> the links a person needs to subscribe. */
@@ -151,7 +193,7 @@
   var api = {
     DIRECTIONS: DIRECTIONS, DEFAULTS: DEFAULTS, buildProfile: buildProfile, valuesFromProfile: valuesFromProfile,
     subscribeLinks: subscribeLinks, validId: validId, nearestDirection: nearestDirection,
-    PRESETS: PRESETS, applyPreset: applyPreset
+    PRESETS: PRESETS, applyPreset: applyPreset, hourLabel: hourLabel, busyKept: busyKept, DAY_NAMES: DAY_NAMES, MAX_BUSY: MAX_BUSY, NEW_BUSY: NEW_BUSY
   };
 
   // ----------------------------------------------------------------------------- the page
@@ -185,6 +227,98 @@
     if (list.length) errorsEl.scrollIntoView({ block: 'nearest' });
   }
 
+  // ---- the FOMO guard: one row per busy time, built with createElement so nothing typed can become markup
+  var busyList = rootEl.querySelector('[data-fomo-list]');
+  var busyEmpty = rootEl.querySelector('[data-fomo-empty]');
+  var busyAdd = rootEl.querySelector('[data-fomo-add]');
+
+  function hourSelect(from, to, selected) {
+    var sel = document.createElement('select');
+    for (var h = from; h <= to; h++) {
+      var o = document.createElement('option');
+      o.value = String(h);
+      o.textContent = h === 24 ? '12 AM (midnight)' : hourLabel(h);
+      if (h === Number(selected)) o.selected = true;
+      sel.appendChild(o);
+    }
+    return sel;
+  }
+
+  function field(label, control) {
+    var l = document.createElement('label');
+    l.className = 'pf-field';
+    l.appendChild(document.createTextNode(label));
+    l.appendChild(control);
+    return l;
+  }
+
+  function busyRow(b) {
+    var row = document.createElement('fieldset');
+    row.className = 'pf-busy';
+    row.setAttribute('data-busy-row', '');
+    var days = document.createElement('div');
+    days.className = 'pf-days';
+    days.setAttribute('role', 'group');
+    days.setAttribute('aria-label', 'Days you are busy');
+    DAY_NAMES.forEach(function (name, i) {
+      var label = document.createElement('label');
+      label.className = 'pf-day';
+      var box = document.createElement('input');
+      box.type = 'checkbox';
+      box.value = String(i);
+      box.checked = (b.days || []).indexOf(i) !== -1;
+      var text = document.createElement('span');
+      text.textContent = name;
+      label.appendChild(box);
+      label.appendChild(text);
+      days.appendChild(label);
+    });
+    var times = document.createElement('div');
+    times.className = 'pf-busy-times';
+    var from = hourSelect(0, 23, b.from), to = hourSelect(1, 24, b.to);
+    from.setAttribute('data-busy-from', '');
+    to.setAttribute('data-busy-to', '');
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-ghost';
+    remove.textContent = 'Remove';
+    remove.addEventListener('click', function () { row.remove(); syncBusy(); });
+    times.appendChild(field('Busy from', from));
+    times.appendChild(field('until', to));
+    times.appendChild(remove);
+    row.appendChild(days);
+    row.appendChild(times);
+    return row;
+  }
+
+  function renderBusy(blocks) {
+    busyList.textContent = '';
+    blocks.forEach(function (b) { busyList.appendChild(busyRow(b)); });
+    syncBusy();
+  }
+
+  function readBusy() {
+    return Array.prototype.map.call(busyList.querySelectorAll('[data-busy-row]'), function (row) {
+      return {
+        days: Array.prototype.map.call(row.querySelectorAll('.pf-day input:checked'), function (c) { return Number(c.value); }),
+        from: Number(row.querySelector('[data-busy-from]').value),
+        to: Number(row.querySelector('[data-busy-to]').value)
+      };
+    });
+  }
+
+  function syncBusy() {
+    var n = busyList.querySelectorAll('[data-busy-row]').length;
+    busyEmpty.hidden = n > 0;
+    busyAdd.disabled = n >= MAX_BUSY;
+  }
+
+  busyAdd.addEventListener('click', function () {
+    busyList.appendChild(busyRow(NEW_BUSY));
+    syncBusy();
+    say('Added a busy time (Monday to Friday, 9 AM to 5 PM). Change the days and hours to fit your week, then save.');
+  });
+
   function readForm() {
     var f = form.elements;
     var checked = Array.prototype.slice.call(form.querySelectorAll('input[name="break"]:checked')).map(function (b) { return b.value; });
@@ -193,7 +327,8 @@
       breaks: checked, height_min: f.height_min.value, height_max: f.height_max.value, period_min: f.period_min.value,
       wind: wind ? wind.value : 'light', wind_max: f.wind_max.value, dir_from: f.dir_from.value, dir_to: f.dir_to.value,
       tide_min: f.tide_min.value, tide_max: f.tide_max.value, lead_min: f.lead_min.value, min_hours: f.min_hours.value,
-      quiet_on: f.quiet_on.checked, quiet_from: f.quiet_from.value, quiet_to: f.quiet_to.value
+      quiet_on: f.quiet_on.checked, quiet_from: f.quiet_from.value, quiet_to: f.quiet_to.value,
+      busy: readBusy()
     };
   }
 
@@ -204,6 +339,7 @@
       .forEach(function (k) { f[k].value = v[k]; });
     Array.prototype.forEach.call(form.querySelectorAll('input[name="wind"]'), function (r) { r.checked = r.value === v.wind; });
     f.quiet_on.checked = !!v.quiet_on;
+    renderBusy(v.busy || []);
     syncDependent();
   }
 
@@ -283,7 +419,8 @@
       saveBtn.disabled = false;
       if (r.status === 200 || r.status === 201) {
         adopt(r.data);
-        say(r.status === 201 ? 'Saved. Now subscribe below so the alerts reach your phone.' : 'Saved.');
+        if (!busyKept(built.profile, r.data.profile)) say('Saved, but your busy times were not kept. The profile service may be updating; try saving again in a few minutes.');
+        else say(r.status === 201 ? 'Saved. Now subscribe below so the alerts reach your phone.' : 'Saved.');
         savedEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       } else if (r.status === 429) {
         say('That\'s a lot of new profiles from this connection. Try again in an hour.');

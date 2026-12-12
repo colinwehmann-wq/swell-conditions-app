@@ -186,6 +186,69 @@ class QuietHours(unittest.TestCase):
         self.assertFalse(P.in_quiet_hours(3, 5, 5))
 
 
+WORK = [{"days": [0, 1, 2, 3, 4], "from": 8, "to": 17}]        # Monday to Friday, 8 AM to 5 PM; DAY is a Tuesday
+
+
+class FomoFeature(unittest.TestCase):
+    """The FOMO feature: busy blocks of the week count as hours the person can't surf."""
+
+    def test_a_block_covers_its_start_hour_up_to_but_not_including_its_end(self):
+        self.assertFalse(P.is_busy(at(7, 59), WORK))
+        self.assertTrue(P.is_busy(at(8, 0), WORK))
+        self.assertTrue(P.is_busy(at(16, 59), WORK))
+        self.assertFalse(P.is_busy(at(17, 0), WORK))
+
+    def test_only_the_listed_days_count(self):
+        self.assertTrue(P.is_busy(at(12, day=0), WORK))               # Tuesday
+        self.assertFalse(P.is_busy(at(12, day=4), WORK))              # Saturday
+        self.assertFalse(P.is_busy(at(12, day=5), WORK))              # Sunday
+
+    def test_several_blocks_and_midnight(self):
+        blocks = WORK + [{"days": [5, 6], "from": 18, "to": 24}]
+        self.assertTrue(P.is_busy(at(23, day=4), blocks))             # Saturday evening
+        self.assertFalse(P.is_busy(at(12, day=4), blocks))
+
+    def test_no_blocks_or_garbage_means_never_busy(self):
+        for blocks in (None, [], [{}], [{"days": "x", "from": 1, "to": 2}], [{"days": [1], "from": "a", "to": 2}], ["junk"]):
+            self.assertFalse(P.is_busy(at(12), blocks), blocks)
+
+    def test_a_profile_saved_before_the_feature_has_no_busy_times(self):
+        self.assertEqual(P.alerts_of({})["busy"], [])
+        self.assertEqual(P.alerts_of({"alerts": {"lead_min": 90}})["busy"], [])
+        a = P.alerts_of({})
+        a["busy"].append("x")
+        self.assertEqual(P.alerts_of({})["busy"], [])                 # not shared between people
+
+    def test_a_busy_hour_splits_a_window_and_the_peak_comes_from_the_free_hours(self):
+        rows = [row(7, score=60), row(8, score=90), row(9, score=70), row(10, score=75)]
+        busy = [{"days": [1], "from": 8, "to": 9}]
+        w = P.windows(rows, PREFS, CFG, busy=busy)
+        self.assertEqual([(x["start"], x["hours"]) for x in w], [(at(7), 1), (at(9), 2)])
+        self.assertEqual(w[1]["peak"]["time"], at(10))
+        self.assertEqual(P.windows(rows, PREFS, CFG)[0]["peak"]["time"], at(8))      # without it the 90 would win
+
+    def test_waves_that_only_work_during_busy_hours_are_never_a_window(self):
+        rows = [row(h) for h in range(9, 15)]
+        self.assertEqual(P.windows(rows, PREFS, CFG, busy=WORK), [])
+
+    def test_minimum_hours_counts_free_hours_only(self):
+        rows = [row(15), row(16), row(17), row(18)]                   # busy until 5 PM
+        self.assertEqual(len(P.windows(rows, PREFS, CFG, min_hours=2, busy=WORK)), 1)
+        self.assertEqual(P.windows(rows, PREFS, CFG, min_hours=3, busy=WORK), [])
+
+    def test_the_alert_is_about_the_free_evening_not_the_busy_afternoon(self):
+        rows = [row(h, score=70 + (10 if h == 13 else 0)) for h in range(12, 19)]       # best at 1 PM, good through 6 PM
+        p = profile(alerts={"busy": WORK})
+        w = P.upcoming(p, "swamis", CFG, rows, at(17, 5))
+        self.assertEqual(w["start"], at(17))
+        self.assertEqual(w["peak"]["time"], at(17))
+        self.assertIsNone(P.upcoming(p, "swamis", CFG, [row(h) for h in range(9, 15)], at(12, 0)))
+
+    def test_without_busy_times_nothing_changes(self):
+        rows = [row(h) for h in range(9, 15)]
+        self.assertIsNotNone(P.upcoming(profile(), "swamis", CFG, rows, at(9, 5)))
+
+
 class State(unittest.TestCase):
     def window(self, hour=8):
         return P.windows([row(hour - 1), row(hour, score=80), row(hour + 1)], PREFS, CFG)[0]

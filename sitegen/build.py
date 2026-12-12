@@ -382,6 +382,7 @@ def make_payload(inputs, now):
         "generated_label": "%s, %s %s" % (now.strftime("%a %b ") + str(now.day), clock(now), now.strftime("%Z")),
         "site_url": config.SITE_URL,
         "profiles_api": config.PROFILES_API,
+        "analytics_token": config.ANALYTICS_TOKEN,
         "repo_url": "https://github.com/colinwehmann-wq/swell-conditions-app",
         "headline": _headline(inputs, now, peaks),
         "peaks": peaks,

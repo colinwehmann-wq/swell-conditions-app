@@ -33,6 +33,10 @@ OUTLOOK_DAYS = 7
 SITE_URL = "https://colinwehmann-wq.github.io/swell-conditions-app"
 # Where the profile service (worker/) lives. The address is public; reading every profile needs a key.
 PROFILES_API = "https://swell-profiles.swellcheck.workers.dev"
+
+# Cloudflare Web Analytics site token (32 hex characters; a public ID, not a secret). It counts page
+# views with no cookies and no personal data; empty means the site loads no analytics at all.
+ANALYTICS_TOKEN = "a86efbb2343645cbae6badb3b62262b5"
 PUBLIC_TOPIC_BASE = "swellcheck-nc"
 PUBLIC_TOPIC_SUFFIX = "ed10f8"
 

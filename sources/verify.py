@@ -13,9 +13,10 @@ Appends JSON lines to `<dir>/YYYY-MM.jsonl`. Two kinds of record (metres, second
 
   mp  {"k": "mp", "issued": ISO, "slug": "swamis", "site": "D0708",
        "rows": [{"t": ISO, "lead": 5, "mhs": 0.9, "mtp": 14.3, "mdp": 252,
-                 "ohs": 1.1, "osh": 1.0, "osp": 14.0, "osd": 250}, ...]}
-      The CDIP MOP nearshore forecast for a break's nearest point (m*) beside the wave model the live app
-      scores that break with (o*), at the MOP's 3-hourly times in daylight. This is the side-by-side that
+                 "ehs": 1.0, "etp": 14.3, "edp": 251, "ohs": 1.1, "osh": 1.0, "osp": 14.0, "osd": 250}, ...]}
+      The CDIP MOP nearshore forecast for a break's nearest point (m*: CDIP's default forecast file; e*: its
+      ECMWF-driven file, logged from December 2026) beside the wave model the live app scores that break
+      with (o*), at the MOP's 3-hourly times in daylight. This is the side-by-side that
       shows whether MOP would be a better source of break-level swell; `tools/mop_report.py` reads it.
 
 Short keys: hs total wave height, tp mean period, sh/sp primary swell height/period, sd swell
@@ -113,28 +114,34 @@ def observation_records(buoy, readings):
     return out
 
 
-def mop_record(issued, slug, site, mop_rows, series):
+def mop_record(issued, slug, site, mop_rows, series, ecmwf_rows=None):
     """One break's MOP forecast beside the live app's model at the same instants, or None if they never overlap.
 
-    `mop_rows` are `sources.cdip.fetch` rows; `series` is the hourly model data the app already holds for the
-    break ({aware datetime: {open-meteo var: value}}). Only daylight rows from now to MAX_LEAD_H are kept."""
+    `mop_rows` are `sources.cdip.fetch` rows (the default forecast file) and `ecmwf_rows` the same for the
+    ECMWF-driven file; `series` is the hourly model data the app already holds for the break ({aware datetime:
+    {open-meteo var: value}}). Only daylight rows from now to MAX_LEAD_H are kept."""
     base = issued.replace(minute=0, second=0, microsecond=0)
+    by_time = {}
+    for prefix, rows_in in (("m", mop_rows), ("e", ecmwf_rows or [])):
+        for m in rows_in:
+            slot = by_time.setdefault(m["time"], {})
+            for src, suffix, rkey in (("hs", "hs", "hs"), ("tp", "tp", "tp"), ("dp", "dp", "sd")):
+                if m.get(src) is not None:
+                    slot[prefix + suffix] = _round(rkey, m[src])
     rows = []
-    for m in mop_rows:
-        lead = (m["time"] - base.astimezone(UTC)).total_seconds() / 3600.0
-        local = m["time"].astimezone(issued.tzinfo)
+    for t in sorted(by_time):
+        lead = (t - base.astimezone(UTC)).total_seconds() / 3600.0
+        local = t.astimezone(issued.tzinfo)
         if lead < 0 or lead > MAX_LEAD_H or not (MOP_FIRST_HOUR <= local.hour <= MOP_LAST_HOUR):
             continue
         row = {"t": local.isoformat(), "lead": int(round(lead))}
-        for src, key in (("hs", "mhs"), ("tp", "mtp"), ("dp", "mdp")):
-            if m.get(src) is not None:
-                row[key] = _round("sd" if key == "mdp" else "tp" if key == "mtp" else "hs", m[src])
+        row.update(by_time[t])
         ours = series.get(local.replace(minute=0, second=0, microsecond=0)) or {}
         for src, key in (("wave_height", "ohs"), ("swell_wave_height", "osh"),
                          ("swell_wave_period", "osp"), ("swell_wave_direction", "osd")):
             if ours.get(src) is not None:
                 row[key] = _round("sd" if key == "osd" else "sp" if key == "osp" else "hs", ours[src])
-        if "mhs" in row and len(row) > 4:
+        if ("mhs" in row or "ehs" in row) and len(row) > 4:
             rows.append(row)
     if not rows:
         return None
@@ -243,9 +250,15 @@ def collect_mop(now, existing, breaks, fetch_mop=None, workers=4):
     def one(slug):
         site, series = breaks[slug]
         try:
-            return slug, mop_record(now, slug, site, fetch_mop(site), series), None
+            default = fetch_mop(site)
         except Exception as e:  # noqa: BLE001
             return slug, None, "%s MOP %s: %s" % (slug, site, e)
+        try:
+            ecmwf = fetch_mop(site, "ecmwf_fc")
+        except Exception as e:  # noqa: BLE001 - the default forecast is still worth logging on its own
+            ecmwf = []
+            problems.append("%s MOP %s ecmwf_fc: %s" % (slug, site, e))
+        return slug, mop_record(now, slug, site, default, series, ecmwf), None
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for slug, rec, problem in pool.map(one, due):

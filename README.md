@@ -118,6 +118,13 @@ swell period, wind, swell direction, tide, how early to be told, quiet hours) an
 hour before those conditions peak. No account: the page stores a long random id in the browser, shown as a
 private link, and each person gets a private ntfy channel.
 
+**The FOMO guard** (the "FOMO feature") is a section of that page for blocking out the times of the week you can't surf
+(work, school, family): pick days and hours, in Pacific time, and add as many as you like. Busy hours count as hours you can't
+surf, so nothing is sent while you're busy, waves that only line up during a busy time are never mentioned, and waves that are
+still good when your busy time ends get an alert then. It is optional and stored with the rest of the profile (`alerts.busy`),
+so a profile saved before it existed is untouched. The service must be deployed (`npx wrangler deploy` in `worker/`) before the
+page that offers it goes live, or saved busy times would be dropped; the page warns if that happens.
+
 - [`worker/`](worker/README.md): the profile service, a small Cloudflare Worker with KV storage, free at this scale.
 - [`sources/profiles.py`](sources/profiles.py): which hours match a profile, when to tell them, what to say (pure, tested).
 - [`tools/profile_alerts.py`](tools/profile_alerts.py) and [`profile-alerts.yml`](.github/workflows/profile-alerts.yml):

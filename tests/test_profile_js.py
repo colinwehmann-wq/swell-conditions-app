@@ -31,6 +31,9 @@ const out = {
   presets: Object.keys(P.PRESETS),
   applied: Object.keys(P.PRESETS).concat(['nonsense']).map(k => P.applyPreset(input.base || {}, k)),
   presetsBuilt: Object.keys(P.PRESETS).map(k => P.buildProfile(P.applyPreset(input.base || {}, k))),
+  hours: [0, 1, 9, 11, 12, 13, 17, 23, 24].map(h => P.hourLabel(h)),
+  kept: [[{alerts:{busy:[1,2]}},{alerts:{busy:[1,2]}}],[{alerts:{busy:[1]}},{alerts:{}}],[{alerts:{busy:[1]}},null],[{alerts:{busy:[]}},{alerts:{}}],[{alerts:{}},null],[{alerts:{busy:[1,2]}},{alerts:{busy:[1]}}]].map(a => P.busyKept(a[0], a[1])),
+  dayNames: P.DAY_NAMES, maxBusy: P.MAX_BUSY, newBusy: P.NEW_BUSY,
 };
 process.stdout.write(JSON.stringify(out));
 """
@@ -58,7 +61,7 @@ class FormLogic(unittest.TestCase):
         self.assertEqual(p["breaks"], ["swamis"])
         self.assertEqual(p["prefs"], {"height_ft": [3, 6], "period_min_s": 10, "wind": "offshore", "wind_max_kn": 12,
                                       "swell_dir_deg": None, "tide_ft": None})
-        self.assertEqual(p["alerts"], {"lead_min": 60, "min_hours": 1, "quiet_from": None, "quiet_to": None})
+        self.assertEqual(p["alerts"], {"lead_min": 60, "min_hours": 1, "quiet_from": None, "quiet_to": None, "busy": []})
 
     def test_no_break_picked(self):
         self.assertIn("Pick at least one break.", self.build(breaks=[])["errors"])
@@ -110,6 +113,51 @@ class FormLogic(unittest.TestCase):
         self.assertEqual((values["tide_min"], values["tide_max"]), ("1", "4"))
         self.assertEqual((values["lead_min"], values["min_hours"], values["quiet_on"]), ("120", "3", True))
         self.assertEqual(run([values])["built"][0]["profile"], built)
+
+    # ---- the FOMO guard
+    WORK = {"days": [0, 1, 2, 3, 4], "from": 9, "to": 17}
+
+    def test_fomo_busy_times_become_part_of_the_alerts(self):
+        got = self.build(busy=[self.WORK, {"days": [6, 5, 5], "from": 0, "to": 24}])["profile"]["alerts"]["busy"]
+        self.assertEqual(got, [self.WORK, {"days": [5, 6], "from": 0, "to": 24}])      # days sorted and de-duplicated
+
+    def test_fomo_no_busy_times_is_the_default(self):
+        self.assertEqual(self.build()["profile"]["alerts"]["busy"], [])
+        self.assertEqual(run()["defaults"]["busy"], [])
+
+    def test_fomo_each_busy_time_needs_a_day_and_an_end_after_its_start(self):
+        self.assertIn("Pick at least one day for each busy time, or remove it.", self.build(busy=[dict(self.WORK, days=[])])["errors"])
+        for bad in ({"from": 17, "to": 9}, {"from": 9, "to": 9}, {"from": 9, "to": 25}, {"from": -1, "to": 5}, {"from": 24, "to": 24}):
+            errors = self.build(busy=[dict(self.WORK, **bad)])["errors"]
+            self.assertIn("Each busy time has to end after it starts, for example 9 AM until 5 PM.", errors, bad)
+
+    def test_fomo_the_same_mistake_in_two_busy_times_is_reported_once(self):
+        errors = self.build(busy=[dict(self.WORK, days=[]), dict(self.WORK, days=[])])["errors"]
+        self.assertEqual(len(errors), 1)
+
+    def test_fomo_there_is_a_limit_on_how_many_busy_times(self):
+        run_max = run()["maxBusy"]
+        self.assertEqual(run_max, 14)
+        self.assertIn("more than 14", " ".join(self.build(busy=[self.WORK] * 15)["errors"]))
+        self.assertNotIn("errors", self.build(busy=[self.WORK] * 14))
+
+    def test_fomo_busy_times_survive_a_save_and_reload(self):
+        built = self.build(busy=[self.WORK, {"days": [5], "from": 18, "to": 22}])["profile"]
+        values = run(profiles=[built])["valuesFromProfile"][0]
+        self.assertEqual(values["busy"], built["alerts"]["busy"])
+        self.assertEqual(run([values])["built"][0]["profile"], built)
+
+    def test_fomo_an_older_profile_with_no_busy_times_loads_with_none(self):
+        old = {"breaks": ["swamis"], "prefs": {}, "alerts": {"lead_min": 60}}
+        self.assertEqual(run(profiles=[old])["valuesFromProfile"][0]["busy"], [])
+
+    def test_fomo_an_out_of_date_service_that_drops_busy_times_is_noticed(self):
+        self.assertEqual(run()["kept"], [True, False, False, True, True, False])
+
+    def test_fomo_hours_read_naturally_and_midnight_is_twelve_am(self):
+        self.assertEqual(run()["hours"], ["12 AM", "1 AM", "9 AM", "11 AM", "12 PM", "1 PM", "5 PM", "11 PM", "12 AM"])
+        self.assertEqual(run()["dayNames"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        self.assertEqual(run()["newBusy"], self.WORK)                    # "Add a busy time" starts as the work week
 
     def test_no_profile_gives_the_defaults(self):
         got = run(profiles=[None])["valuesFromProfile"][0]
@@ -227,6 +275,19 @@ class ProfilePage(unittest.TestCase):
         self.assertIn("swell height at the offshore buoy", html)
         self.assertIn("What is stored", html)
         self.assertIn("No name, email or phone number", html)
+
+    def test_fomo_the_page_has_the_guard_and_explains_it_in_plain_words(self):
+        html = page()
+        self.assertIn("FOMO guard", html)
+        for hook in ("data-fomo-list", "data-fomo-add", "data-fomo-empty"):
+            self.assertIn(hook, html, hook)
+        self.assertIn("Nothing is sent while you", html)
+        self.assertIn("Times are Pacific", html)
+
+    def test_the_delete_button_stays_hidden_until_there_is_a_profile(self):
+        css = open(os.path.join(ROOT, "sitegen", "assets", "style.css")).read()
+        self.assertIn(".pf-actions .btn[hidden] { display: none; }", css)
+        self.assertIn("data-pf-delete hidden", page())
 
     def test_the_script_never_uses_innerhtml(self):
         with open(PROFILE_JS) as f:

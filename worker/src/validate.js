@@ -7,7 +7,13 @@
 //     prefs:  { height_ft: [3, 6], period_min_s: 10, wind: "offshore", wind_max_kn: 12,
 //               swell_dir_deg: [200, 300], tide_ft: [1, 4] },
 //     overrides: { windansea: { height_ft: [4, 8] } },     // per-break changes, same keys as prefs
-//     alerts: { lead_min: 60, min_hours: 1, quiet_from: 22, quiet_to: 4 } }
+//     alerts: { lead_min: 60, min_hours: 1, quiet_from: 22, quiet_to: 4,
+//               busy: [{ days: [0, 1, 2, 3, 4], from: 8, to: 17 }] } }   // the FOMO feature
+//
+// `busy` is the FOMO feature: blocks of the week when the person can't surf (work, school, family).
+// `days` are weekdays with Monday = 0 and Sunday = 6, `from` and `to` are whole hours in Pacific time
+// (the block covers `from` up to, not including, `to`; `to` may be 24). They are optional: a profile
+// without any is unchanged, which is what every profile saved before this feature has.
 //
 // Heights are feet, periods seconds, directions compass degrees the swell/wind comes FROM (a
 // direction window may wrap past 360), tide feet above MLLW. `wind` is "offshore" (only offshore
@@ -29,7 +35,9 @@ export const DEFAULT_PREFS = {
   tide_ft: null,
 };
 
-export const DEFAULT_ALERTS = { lead_min: 60, min_hours: 1, quiet_from: null, quiet_to: null };
+export const MAX_BUSY_BLOCKS = 14;
+
+export const DEFAULT_ALERTS = { lead_min: 60, min_hours: 1, quiet_from: null, quiet_to: null, busy: [] };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -97,8 +105,44 @@ export function cleanPrefs(input, label, errors, partial = false) {
   return out;
 }
 
+// The FOMO feature's busy blocks, or [] when none are given. Days are de-duplicated and sorted.
+function cleanBusy(input, errors) {
+  if (input === undefined || input === null) return [];
+  if (!Array.isArray(input)) {
+    errors.push("alerts.busy must be a list of busy times");
+    return [];
+  }
+  if (input.length > MAX_BUSY_BLOCKS) {
+    errors.push(`alerts.busy can hold at most ${MAX_BUSY_BLOCKS} busy times`);
+    return [];
+  }
+  const out = [];
+  input.forEach((b, i) => {
+    const label = `alerts.busy[${i}]`;
+    if (typeof b !== "object" || b === null || Array.isArray(b)) {
+      errors.push(`${label} must be an object like { days: [0, 1], from: 9, to: 17 }`);
+      return;
+    }
+    const days = Array.isArray(b.days) ? b.days : null;
+    if (!days || !days.length || !days.every((d) => Number.isInteger(d) && d >= 0 && d <= 6)) {
+      errors.push(`${label}.days must be weekdays from 0 (Monday) to 6 (Sunday)`);
+      return;
+    }
+    if (!Number.isInteger(b.from) || b.from < 0 || b.from > 23) {
+      errors.push(`${label}.from must be an hour from 0 to 23`);
+      return;
+    }
+    if (!Number.isInteger(b.to) || b.to < 1 || b.to > 24 || b.to <= b.from) {
+      errors.push(`${label}.to must be an hour after "from", up to 24`);
+      return;
+    }
+    out.push({ days: [...new Set(days)].sort((x, y) => x - y), from: b.from, to: b.to });
+  });
+  return out;
+}
+
 function cleanAlerts(input, errors) {
-  const out = { ...DEFAULT_ALERTS };
+  const out = { ...DEFAULT_ALERTS, busy: [] };
   if (input === undefined || input === null) return out;
   if (typeof input !== "object" || Array.isArray(input)) {
     errors.push("alerts must be an object");
@@ -118,6 +162,7 @@ function cleanAlerts(input, errors) {
     else out[k] = input[k];
   }
   if ((out.quiet_from === null) !== (out.quiet_to === null)) errors.push("alerts.quiet_from and quiet_to go together");
+  out.busy = cleanBusy(input.busy, errors);
   return out;
 }
 

@@ -81,6 +81,32 @@ class Plan(unittest.TestCase):
         self.assertEqual(J.plan([quiet], CFGS, self.rows_for, {}, at(7, 5)), [])
         self.assertEqual(len(J.plan([quiet], CFGS, self.rows_for, {}, at(9, 5))), 1)       # sent once it ends
 
+    def test_fomo_nothing_is_sent_while_the_person_is_busy(self):
+        busy = person(alerts={"busy": [{"days": [1], "from": 6, "to": 9}]})                 # Tuesday 6 to 9
+        self.assertEqual(J.plan([busy], CFGS, self.rows_for, {}, at(7, 5)), [])
+        self.assertEqual(J.plan([busy], CFGS, self.rows_for, {}, at(8, 59)), [])
+
+    def test_fomo_the_alert_comes_once_they_are_free_and_is_about_the_free_hours(self):
+        busy = person(alerts={"busy": [{"days": [1], "from": 6, "to": 9}]})
+        todo = J.plan([busy], CFGS, self.rows_for, {}, at(9, 5))
+        self.assertEqual(len(todo), 1)
+        self.assertEqual(todo[0][1][0][1]["peak"]["time"], at(9))              # not the busy 8 AM peak
+        self.assertEqual(todo[0][1][0][1]["start"], at(9))
+
+    def test_fomo_a_busy_block_on_another_day_changes_nothing(self):
+        other_day = person(alerts={"busy": [{"days": [3], "from": 0, "to": 24}]})
+        self.assertEqual(len(J.plan([other_day], CFGS, self.rows_for, {}, at(7, 5))), 1)
+
+    def test_fomo_a_person_busy_all_day_hears_nothing_that_day(self):
+        all_day = person(alerts={"busy": [{"days": [1], "from": 0, "to": 24}]})
+        for hour in (5, 7, 9, 11):
+            self.assertEqual(J.plan([all_day], CFGS, self.rows_for, {}, at(hour, 5)), [], hour)
+
+    def test_fomo_one_persons_busy_times_do_not_affect_anyone_else(self):
+        busy = person(topic="swell-bbbb", alerts={"busy": [{"days": [1], "from": 0, "to": 24}]})
+        todo = J.plan([person(), busy], CFGS, self.rows_for, {}, at(7, 5))
+        self.assertEqual([t for t, _ in todo], ["swell-aaaa"])
+
     def test_unknown_breaks_and_missing_topics_are_ignored(self):
         self.assertEqual(J.plan([person(breaks=["nowhere"])], CFGS, self.rows_for, {}, at(7, 5)), [])
         self.assertEqual(J.plan([person(topic=None)], CFGS, self.rows_for, {}, at(7, 5)), [])

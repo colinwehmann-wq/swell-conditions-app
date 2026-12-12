@@ -82,7 +82,7 @@ def plan(people, cfgs, rows_for, state, now):
         if not topic:
             continue
         alerts = profiles.alerts_of(person)
-        if profiles.in_quiet_hours(now.hour, alerts["quiet_from"], alerts["quiet_to"]):
+        if profiles.in_quiet_hours(now.hour, alerts["quiet_from"], alerts["quiet_to"]) or profiles.is_busy(now, alerts["busy"]):
             continue
         due = []
         for slug in person.get("breaks", []):

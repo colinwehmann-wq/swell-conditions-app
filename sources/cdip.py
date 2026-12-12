@@ -18,7 +18,9 @@ _BASE = "https://thredds.cdip.ucsd.edu/thredds/dodsC/cdip/model/MOP_alongshore"
 FILL = -999.0                  # the files mark a missing value as about -999.99
 GOOD_FLAG = 1                  # waveFlagPrimary: 1 = good data
 
-KINDS = ("forecast", "nowcast")
+# "forecast" is CDIP's default MOP forecast; "ecmwf_fc" is the same model driven by the ECMWF wave forecast. In
+# a first check against the nowcast the default ran at ~0.6x and ecmwf_fc at ~1.0x, hence logging both.
+KINDS = ("forecast", "nowcast", "ecmwf_fc")
 
 
 def url(site, kind="forecast"):

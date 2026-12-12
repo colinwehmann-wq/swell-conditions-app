@@ -165,11 +165,11 @@ class CollectMop(unittest.TestCase):
         self.breaks = {"swamis": ("D0708", self.ours), "blacks": ("D0539", self.ours)}
         self.calls = []
 
-    def fetch(self, site):
-        self.calls.append(site)
+    def fetch(self, site, kind="forecast"):
+        self.calls.append(site if kind == "forecast" else (site, kind))
         if site == "D0539":
             raise RuntimeError("down")
-        return mop_rows(datetime.datetime(2026, 10, 22, 0, 0, tzinfo=UTC), 20)
+        return mop_rows(datetime.datetime(2026, 10, 22, 0, 0, tzinfo=UTC), 20, hs=0.8 if kind == "forecast" else 1.3)
 
     def test_a_failing_site_is_reported_and_the_others_still_logged(self):
         records, problems = verify.collect_mop(NOW, [], self.breaks, self.fetch)
@@ -180,7 +180,8 @@ class CollectMop(unittest.TestCase):
     def test_a_break_logged_recently_is_not_fetched_again(self):
         recent = [{"k": "mp", "slug": "swamis", "issued": (NOW - datetime.timedelta(hours=3)).isoformat()}]
         verify.collect_mop(NOW, recent, self.breaks, self.fetch)
-        self.assertEqual(self.calls, ["D0539"])
+        self.assertNotIn("D0708", self.calls)
+        self.assertNotIn(("D0708", "ecmwf_fc"), self.calls)
 
     def test_it_is_fetched_again_once_the_gap_has_passed(self):
         old = [{"k": "mp", "slug": "swamis", "issued": (NOW - datetime.timedelta(hours=12)).isoformat()}]
@@ -197,6 +198,23 @@ class CollectMop(unittest.TestCase):
                                    models=["default"], mop_breaks={"swamis": ("D0708", self.ours)}, fetch_mop=self.fetch)
             self.assertEqual(again["written"], 0)
             self.assertEqual(len(verify.load(d)), 1)
+
+    def test_both_cdip_files_are_logged_on_the_same_rows(self):
+        records, problems = verify.collect_mop(NOW, [], {"swamis": ("D0708", self.ours)}, self.fetch)
+        self.assertEqual(problems, [])
+        row = records[0]["rows"][0]
+        self.assertEqual((row["mhs"], row["ehs"]), (0.8, 1.3))
+        self.assertIn(("D0708", "ecmwf_fc"), self.calls)
+
+    def test_a_failing_ecmwf_file_still_logs_the_default_forecast(self):
+        def fetch(site, kind="forecast"):
+            if kind == "ecmwf_fc":
+                raise RuntimeError("no file")
+            return mop_rows(datetime.datetime(2026, 10, 22, 0, 0, tzinfo=UTC), 20)
+        records, problems = verify.collect_mop(NOW, [], {"swamis": ("D0708", self.ours)}, fetch)
+        self.assertEqual(len(records), 1)
+        self.assertNotIn("ehs", records[0]["rows"][0])
+        self.assertIn("ecmwf_fc", problems[0])
 
     def test_the_skill_report_ignores_mop_records(self):
         from sources import skill
@@ -229,13 +247,40 @@ class Compare(unittest.TestCase):
         records = [self.rec(hours_ahead=-48, n=4, mhs=1.0, ohs=1.5)]
         t0 = datetime.datetime(2026, 10, 20, 12, 0, tzinfo=UTC)
         truth = [{"time": t0 + datetime.timedelta(hours=3 * i), "hs": 1.1} for i in range(6)]
-        err = mop_compare.error_vs_truth(mop_compare.rows(records), truth, NOW)
+        err = mop_compare.errors(mop_compare.rows(records), truth, NOW)
         self.assertEqual(err["n"], 4)
-        self.assertAlmostEqual(err["mop_mae_m"], 0.1)
-        self.assertAlmostEqual(err["model_mae_m"], 0.4)
-        future = mop_compare.error_vs_truth(mop_compare.rows([self.rec(hours_ahead=48)]), truth, NOW)
+        self.assertAlmostEqual(err["mae"]["mhs"], 0.1)
+        self.assertAlmostEqual(err["mae"]["ohs"], 0.4)
+        future = mop_compare.errors(mop_compare.rows([self.rec(hours_ahead=48)]), truth, NOW)
         self.assertEqual(future["n"], 0)
-        self.assertIsNone(future["mop_mae_m"])
+        self.assertEqual(future["mae"], {})
+
+    def test_models_are_judged_only_on_hours_where_every_one_of_them_has_a_value(self):
+        t0 = datetime.datetime(2026, 10, 20, 12, 0, tzinfo=UTC)
+        truth = [{"time": t0 + datetime.timedelta(hours=3 * i), "hs": 1.0} for i in range(6)]
+        rows = mop_compare.rows([self.rec(hours_ahead=-48, n=4, mhs=1.0, ohs=1.0)])
+        rows[0]["ehs"] = 1.2                       # only one row has the ECMWF value
+        err = mop_compare.errors(rows, truth, NOW, keys=("mhs", "ehs", "ohs"))
+        self.assertEqual(err["n"], 1)
+        self.assertAlmostEqual(err["mae"]["ehs"], 0.2)
+
+    def test_the_ecmwf_file_is_compared_with_its_own_prefix(self):
+        rec = self.rec()
+        for r in rec["rows"]:
+            r.update(ehs=1.0, etp=13.0, edp=205.0)
+        d = mop_compare.difference(mop_compare.rows([rec]), "e")
+        self.assertAlmostEqual(d["size_ratio"], 1.0)
+        self.assertAlmostEqual(d["dir_diff_deg"], 5.0)
+
+    def test_the_second_table_appears_only_once_ecmwf_rows_exist(self):
+        plain = mop_compare.format_report([self.rec("swamis")], {}, NOW)
+        self.assertNotIn("ECMWF", plain)
+        rec = self.rec("swamis")
+        for r in rec["rows"]:
+            r["ehs"] = 1.0
+        text = mop_compare.format_report([rec], {}, NOW)
+        self.assertIn("ECMWF-driven forecast vs the app", text)
+        self.assertIn("| swamis | 10 | 0.80 | 1.00 |", text)
 
     def test_report_has_a_row_per_break_and_flags_thin_ones(self):
         text = mop_compare.format_report([self.rec("swamis"), self.rec("blacks", n=3)], {}, NOW)

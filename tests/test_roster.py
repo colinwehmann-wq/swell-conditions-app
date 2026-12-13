@@ -117,7 +117,7 @@ class Roster(unittest.TestCase):
         self.assertEqual([s["slug"] for s in config.SPOTS[:5]], ORIGINAL_FIVE)
         swamis = config.spot_config(config.SPOTS[0])
         self.assertEqual(swamis["buoys"], ["46224", "46225"])
-        self.assertEqual(swamis["tide_ideal_ft"], [2.5, 5.0])
+        self.assertEqual(swamis["tide_ideal_ft"], [1.5, 4.5])      # moved from 2.5-5 after the Dec 2026 break review, with the owner's OK
 
     def test_pipes_sits_between_swamis_and_cardiff_reef_where_the_spot_guides_put_it(self):
         by = {c["slug"]: c for c in cfgs()}

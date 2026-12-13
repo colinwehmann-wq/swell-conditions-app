@@ -6,7 +6,7 @@ Generated from `config.py` (scoring version 4) plus web research done on 2026-12
 
 ## Changes made (2026-12-12)
 
-I acted as the reviewer: where the sources agreed, or where our setting looked clearly off, I changed it. Where they conflicted and it was one of your own breaks, I left it alone and listed it as a question. The per-break "Against our settings" lines below describe the settings *before* these changes; the tables show the current ones. All 28 on-site descriptions were rewritten from the research, and the 12-year benchmarks were rebuilt (11 breaks' rating scales changed; the other 17 are identical).
+I acted as the reviewer: where the sources agreed, or where our setting looked clearly off, I changed it. Where they conflicted and it was one of your own breaks, I left it alone and listed it as a question. The per-break "Against our settings" lines below describe the settings *before* these changes; the tables show the current ones. All 28 on-site descriptions were rewritten from the research, and the 12-year benchmarks were rebuilt (14 breaks' rating scales changed; the other 14 are identical).
 
 | Break | Change | Why |
 |---|---|---|
@@ -22,7 +22,7 @@ I acted as the reviewer: where the sources agreed, or where our setting looked c
 | Cardiff Reef | ideal tide 1.5 to 4.5 ft (was 2 to 4.5), usable from 0.5 | works across most tides |
 | Del Mar | ideal tide 0.5 to 4 ft (was 0.5 to 3.5) | all tides work, rising is better |
 
-**Left alone, pending your answers:** your own breaks Swami's (tide 2.5 to 5 ft vs sources saying low-to-mid or any), Grandview (swell window starts at 195°, so a pure south swell is outside it) and Oceanside Harbor (low tide ideal vs one source saying high). Buccaneer Beach has almost no surf-specific information, so its description now says so.
+**Your own breaks (you approved these):** Swami's ideal tide moved to 1.5 to 4.5 ft (usable 0.5 to 5.5, was 2.5 to 5 and 1 to 6); Grandview's swell window now starts at 185° (was 195°) so south swell counts; Oceanside Harbor's ideal tide widened to 0.5 to 4 ft (usable -0.5 to 5, was 0.5 to 3 and -0.5 to 4.5). You kept my La Jolla Shores change. Buccaneer Beach has almost no surf-specific information, so its description now says so.
 
 ## Same for every break (unless noted)
 

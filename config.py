@@ -106,8 +106,8 @@ SPOTS = [
         "lat": 33.0361, "lon": -117.2925,
         "buoys": ["46224", "46225"],
         "swell_dir_deg": [190, 315],
-        "tide_ideal_ft": [2.5, 5.0],     # reef holds shape better on the push
-        "tide_ok_ft":    [1.0, 6.0],
+        "tide_ideal_ft": [1.5, 4.5],     # reef holds shape better on the push
+        "tide_ok_ft":    [0.5, 5.5],
         "notes": "Right-hand reef point with a long wall on west to northwest swell; south and southwest are softer. Best with light east wind, and it holds its shape as it gets bigger. Crowded when it's good, and the lot fills early.",
     },
     {
@@ -118,7 +118,7 @@ SPOTS = [
         "area": "Leucadia",
         "lat": 33.0581, "lon": -117.3012,
         "buoys": ["46224", "46225"],
-        "swell_dir_deg": [195, 315],
+        "swell_dir_deg": [185, 315],
         "tide_ideal_ft": [1.5, 3.5],
         "notes": "Reefy peaks that favor southwest swell, though south and west work too. Light on weekdays and busy on weekends. Gets shifty when it's overhead.",
     },
@@ -159,8 +159,8 @@ SPOTS = [
         "lat": 33.2049, "lon": -117.3936,
         "buoys": ["46224"],
         "swell_dir_deg": [200, 290],     # jetty favors more W in the swell
-        "tide_ideal_ft": [0.5, 3.0],
-        "tide_ok_ft":    [-0.5, 4.5],
+        "tide_ideal_ft": [0.5, 4],
+        "tide_ok_ft":    [-0.5, 5],
         "notes": "Sandbar waves on both sides of the south jetty, best on west to northwest swell with northeast wind. The jetty shades some northwest wind and swell. Skip the water for a few days after heavy rain.",
     },
 

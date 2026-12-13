@@ -789,6 +789,8 @@ def profile_page(payload):
         '<span class="pf-status muted" data-pf-status role="status" aria-live="polite"></span></div>'
         '</form>'
         '<div class="pf-saved" data-pf-saved hidden>'
+        '<p class="pf-snooze" data-pf-snooze role="status" hidden>Your alerts are snoozed until <strong data-pf-snooze-until></strong> (Pacific). '
+        '<button class="btn" type="button" data-pf-resume>Resume alerts</button></p>'
         '<h2>Get the alerts on your phone</h2>'
         '<ol class="how-small"><li>Install the free <a href="%s" rel="noopener">ntfy</a> app (<a href="%s" rel="noopener">Android</a>).</li>'
         '<li>Subscribe to your private channel: <div class="subs"><a class="btn btn-primary" data-pf-app href="#">Open in ntfy app</a>'

@@ -60,13 +60,21 @@ def _macos(title, body):
         pass
 
 
-def send_to_topic(topic, title, body, click=None):
+def snooze_action(url):
+    """The ntfy button on an alert that snoozes it: the app POSTs to `url` and dismisses the notification."""
+    return "http, Snooze until tomorrow, %s, method=POST, clear=true" % url
+
+
+def send_to_topic(topic, title, body, click=None, actions=None):
     """One person's alert, to their own private ntfy topic and nowhere else: not the owner's phone,
-    Slack or Mac, and not the public topics. Returns True if ntfy took it."""
+    Slack or Mac, and not the public topics. `actions` is an ntfy Actions header (see snooze_action).
+    Returns True if ntfy took it."""
     server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
     headers = {"Title": _ascii(title), "Tags": "ocean", "Priority": "high"}
     if click:
         headers["Click"] = click
+    if actions:
+        headers["Actions"] = actions
     # This repository is public and so are its Actions logs: say that an alert went out, not what it said.
     print("\n>>> NOTIFY (profile ...%s): %s" % (topic[-4:], title))
     try:

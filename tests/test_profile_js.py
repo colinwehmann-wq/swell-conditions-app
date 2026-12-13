@@ -34,6 +34,9 @@ const out = {
   hours: [0, 1, 9, 11, 12, 13, 17, 23, 24].map(h => P.hourLabel(h)),
   kept: [[{alerts:{busy:[1,2]}},{alerts:{busy:[1,2]}}],[{alerts:{busy:[1]}},{alerts:{}}],[{alerts:{busy:[1]}},null],[{alerts:{busy:[]}},{alerts:{}}],[{alerts:{}},null],[{alerts:{busy:[1,2]}},{alerts:{busy:[1]}}]].map(a => P.busyKept(a[0], a[1])),
   dayNames: P.DAY_NAMES, maxBusy: P.MAX_BUSY, newBusy: P.NEW_BUSY,
+  snooze: [[null, 0], ['', 0], ['junk', 0], ['2026-12-13T12:00:00.000Z', Date.parse('2026-12-12T18:00:00Z')],
+           ['2026-12-13T12:00:00.000Z', Date.parse('2026-12-13T12:00:00Z')], ['2026-12-13T12:00:00.000Z', Date.parse('2026-12-14T00:00:00Z')]]
+    .map(a => P.snoozeLabel(a[0], a[1])),
 };
 process.stdout.write(JSON.stringify(out));
 """
@@ -159,6 +162,10 @@ class FormLogic(unittest.TestCase):
         self.assertEqual(run()["dayNames"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
         self.assertEqual(run()["newBusy"], self.WORK)                    # "Add a busy time" starts as the work week
 
+    def test_snooze_the_page_says_when_it_ends_in_pacific_time_and_only_while_it_lasts(self):
+        # 12:00 UTC on 13 Dec is 4 AM PST on Sunday.
+        self.assertEqual(run()["snooze"], ["", "", "", "Sun 4:00 AM", "", ""])
+
     def test_no_profile_gives_the_defaults(self):
         got = run(profiles=[None])["valuesFromProfile"][0]
         self.assertEqual(got, run()["defaults"])
@@ -283,6 +290,21 @@ class ProfilePage(unittest.TestCase):
             self.assertIn(hook, html, hook)
         self.assertIn("Nothing is sent while you", html)
         self.assertIn("Times are Pacific", html)
+
+    def test_snooze_the_page_has_a_hidden_notice_with_a_resume_button(self):
+        html = page()
+        self.assertIn("data-pf-snooze", html)
+        self.assertIn("data-pf-snooze-until", html)
+        self.assertIn("data-pf-resume", html)
+        self.assertRegex(html, r'<p class="pf-snooze" data-pf-snooze role="status" hidden>')
+        css = open(os.path.join(ROOT, "sitegen", "assets", "style.css")).read()
+        self.assertIn(".pf-snooze[hidden] { display: none; }", css)
+
+    def test_snooze_the_script_resumes_through_the_owners_own_link_only(self):
+        with open(PROFILE_JS) as f:
+            js = f.read()
+        self.assertIn("'DELETE', '/api/profile/' + id + '/snooze'", js)
+        self.assertIn("Snooze until tomorrow", js)               # the test alert carries the button, so it can be tried
 
     def test_the_delete_button_stays_hidden_until_there_is_a_profile(self):
         css = open(os.path.join(ROOT, "sitegen", "assets", "style.css")).read()

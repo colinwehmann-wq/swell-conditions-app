@@ -196,5 +196,75 @@ class SendToTopic(unittest.TestCase):
             self.assertFalse(notify.send_to_topic("swell-abc", "T", "B"))
 
 
+class Snooze(unittest.TestCase):
+    """The "snooze until tomorrow" button: a snoozed person hears nothing, and every alert carries the button."""
+
+    UNTIL = at(12).astimezone(datetime.timezone.utc).isoformat()
+
+    def test_a_snoozed_person_is_skipped_until_the_snooze_ends(self):
+        p = person(snoozed_until=self.UNTIL)
+        rows = lambda cfg: good_rows()
+        self.assertEqual(J.plan([p], CFGS, rows, {}, at(7, 5)), [])
+        self.assertTrue(P.is_snoozed(p, at(7, 5)))
+        self.assertFalse(P.is_snoozed(p, at(12, 1)))                 # one minute after it ended
+
+    def test_snoozing_one_person_does_not_silence_another(self):
+        a = person(topic="swell-aaaa", snoozed_until=self.UNTIL)
+        b = person(topic="swell-bbbb")
+        todo = J.plan([a, b], CFGS, lambda cfg: good_rows(), {}, at(7, 5))
+        self.assertEqual([t for t, _ in todo], ["swell-bbbb"])
+
+    def test_the_utc_z_form_the_service_sends_is_understood(self):
+        self.assertTrue(P.is_snoozed({"snoozed_until": "2026-10-20T19:00:00.000Z"}, at(8)))         # 8 AM PDT; it ends at noon PDT
+        self.assertFalse(P.is_snoozed({"snoozed_until": "2026-10-20T19:00:00.000Z"}, at(12, 1)))
+
+    def test_missing_or_unreadable_snoozes_never_silence_anyone(self):
+        for bad in (None, "", "tomorrow", "2026-10-20T19:00:00", 12345, {}):
+            self.assertFalse(P.is_snoozed({"snoozed_until": bad}, at(8)), repr(bad))
+        self.assertFalse(P.is_snoozed({}, at(8)))
+
+    def run_job(self, people, **extra):
+        posted = []
+        with tempfile.TemporaryDirectory() as d:
+            pf = os.path.join(d, "p.json")
+            with open(pf, "w") as f:
+                json.dump({"profiles": people}, f)
+            args = J.argparse.Namespace(api="https://api.example.test", from_file=pf, state=os.path.join(d, "s.json"),
+                                        now="2026-10-20T07:05", dry_run=False, **extra)
+            with mock.patch.object(J.check, "Context"), mock.patch.object(J, "hourly_rows", lambda ctx, cfg, now: good_rows()), \
+                    mock.patch.object(notify.http, "post", lambda url, body="", headers=None, **k: posted.append((url, headers))):
+                self.assertEqual(J.run(args), 0)
+        return posted
+
+    def test_every_alert_carries_a_snooze_button_that_posts_to_the_service(self):
+        topic = "swell-" + "a" * 24
+        posted = self.run_job([person(topic=topic, snooze="TOKEN" * 4 + "XY")])
+        self.assertEqual(len(posted), 1)
+        self.assertTrue(posted[0][0].endswith("/" + topic))
+        self.assertEqual(posted[0][1]["Actions"], "http, Snooze until tomorrow, https://api.example.test/api/snooze/%s/%s, "
+                         "method=POST, clear=true" % (topic, "TOKEN" * 4 + "XY"))
+
+    def test_the_job_sends_nothing_to_a_snoozed_person_and_a_button_to_the_rest(self):
+        snoozed = person(topic="swell-" + "a" * 24, snooze="A" * 22, snoozed_until="2026-10-20T19:00:00.000Z")
+        awake = person(topic="swell-" + "b" * 24, snooze="B" * 22)
+        posted = self.run_job([snoozed, awake])
+        self.assertEqual([u.rsplit("/", 1)[1] for u, _ in posted], ["swell-" + "b" * 24])
+
+    def test_a_profile_without_a_token_still_gets_its_alert_just_no_button(self):
+        posted = self.run_job([person(topic="swell-" + "c" * 24)])
+        self.assertEqual(len(posted), 1)
+        self.assertNotIn("Actions", posted[0][1])
+
+    def test_the_button_text_is_what_ntfy_expects(self):
+        self.assertEqual(notify.snooze_action("https://x.test/api/snooze/t/k"),
+                         "http, Snooze until tomorrow, https://x.test/api/snooze/t/k, method=POST, clear=true")
+
+    def test_no_button_when_not_asked_for(self):
+        posted = []
+        with mock.patch.object(notify.http, "post", lambda url, body="", headers=None, **k: posted.append(headers)):
+            notify.send_to_topic("swell-abc", "T", "B")
+        self.assertNotIn("Actions", posted[0])
+
+
 if __name__ == "__main__":
     unittest.main()

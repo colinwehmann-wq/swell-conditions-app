@@ -81,6 +81,8 @@ def plan(people, cfgs, rows_for, state, now):
         topic = person.get("topic")
         if not topic:
             continue
+        if profiles.is_snoozed(person, now):
+            continue
         alerts = profiles.alerts_of(person)
         if profiles.in_quiet_hours(now.hour, alerts["quiet_from"], alerts["quiet_to"]) or profiles.is_busy(now, alerts["busy"]):
             continue
@@ -101,6 +103,7 @@ def plan(people, cfgs, rows_for, state, now):
 def run(args):
     now = (datetime.datetime.strptime(args.now, "%Y-%m-%dT%H:%M").replace(tzinfo=TZ) if args.now else now_local())
 
+    snooze_api = args.api or os.environ.get("PROFILES_API", "").strip() or config.PROFILES_API
     if args.from_file:
         with open(args.from_file) as f:
             people = json.load(f)["profiles"]
@@ -109,7 +112,7 @@ def run(args):
         if not key:
             print("PROFILES_ADMIN_KEY is not set; nothing to do.")
             return 0
-        api = args.api or os.environ.get("PROFILES_API", "").strip() or config.PROFILES_API
+        api = snooze_api
         try:
             people = fetch_profiles(api, key)
         except Exception as e:  # noqa: BLE001
@@ -135,6 +138,10 @@ def run(args):
         todo = plan(people, cfgs, rows_for, state, now)
     else:
         todo = []
+    snooze_tokens = {p.get("topic"): p.get("snooze") for p in people}
+    snoozed = sum(1 for p in people if profiles.is_snoozed(p, now))
+    if snoozed:
+        print("%d snoozed" % snoozed)
 
     sent = 0
     for topic, items in todo:
@@ -143,7 +150,9 @@ def run(args):
         if args.dry_run:
             print("\n>>> WOULD SEND (profile ...%s): %s\n%s\n" % (topic[-4:], title, body))
             continue
-        if notify.send_to_topic(topic, title, body, click=click):
+        token = snooze_tokens.get(topic)
+        actions = notify.snooze_action("%s/api/snooze/%s/%s" % (snooze_api.rstrip("/"), topic, token)) if token and snooze_api else None
+        if notify.send_to_topic(topic, title, body, click=click, actions=actions):
             for slug, window, _cfg in items:
                 profiles.record(state, topic, slug, window, now)
             sent += 1

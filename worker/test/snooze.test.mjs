@@ -1,0 +1,180 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { handle } from "../src/index.js";
+import { snoozeToken, snoozeUntil, snoozedUntil, TOPIC_RE } from "../src/snooze.js";
+import { pacificHour } from "../src/dispatch.js";
+
+const SITE = "https://colinwehmann-wq.github.io";
+const ADMIN = "k".repeat(40);
+
+class FakeKV {
+  constructor() { this.data = new Map(); this.expiry = new Map(); }
+  async get(key, type) { const v = this.data.get(key); if (v === undefined) return null; return type === "json" ? JSON.parse(v) : v; }
+  async put(key, value, opts = {}) { this.data.set(key, value); if (opts.expiration) this.expiry.set(key, opts.expiration); }
+  async delete(key) { this.data.delete(key); this.expiry.delete(key); }
+  async list({ prefix = "", limit = 1000, cursor } = {}) {
+    const names = [...this.data.keys()].filter((k) => k.startsWith(prefix)).sort();
+    const start = cursor ? Number(cursor) : 0;
+    const slice = names.slice(start, start + limit);
+    return { keys: slice.map((name) => ({ name })), list_complete: start + slice.length >= names.length, cursor: String(start + slice.length) };
+  }
+}
+const makeEnv = () => ({ PROFILES: new FakeKV(), ADMIN_KEY: ADMIN, ALLOWED_ORIGINS: SITE });
+const call = (env, method, path, { body, headers = {}, now, ip = "203.0.113.9" } = {}) =>
+  handle(new Request("https://api.example.test" + path, {
+    method, headers: { "CF-Connecting-IP": ip, ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  }), env, now);
+const json = async (res) => JSON.parse(await res.text());
+const PROFILE = { name: "Test", breaks: ["swamis"], prefs: { height_ft: [3, 6], wind: "offshore" } };
+
+// 2026-12-12 18:00 UTC = 10 AM Pacific (a Saturday).
+const TEN_AM = Date.UTC(2026, 11, 12, 18, 0, 0);
+
+async function makeProfile(env, now = TEN_AM) {
+  const res = await call(env, "POST", "/api/profile", { body: PROFILE, now });
+  assert.equal(res.status, 201);
+  return json(res);
+}
+async function adminRow(env, topic, now = TEN_AM) {
+  const res = await call(env, "GET", "/api/admin/profiles", { headers: { Authorization: "Bearer " + ADMIN }, now });
+  return (await json(res)).profiles.find((p) => p.topic === topic);
+}
+
+test("the snooze ends at the first 4 AM Pacific at least five hours away", () => {
+  const cases = [
+    ["10 AM", Date.UTC(2026, 11, 12, 18, 0), Date.UTC(2026, 11, 13, 12, 0)],     // tomorrow 4 AM PST = 12:00 UTC
+    ["6 PM", Date.UTC(2026, 11, 13, 2, 0), Date.UTC(2026, 11, 13, 12, 0)],
+    ["11 PM", Date.UTC(2026, 11, 13, 7, 0), Date.UTC(2026, 11, 13, 12, 0)],      // exactly five hours: 4 AM counts
+    ["11:30 PM", Date.UTC(2026, 11, 13, 7, 30), Date.UTC(2026, 11, 14, 12, 0)],  // under five hours: the one after
+    ["2 AM", Date.UTC(2026, 11, 12, 10, 0), Date.UTC(2026, 11, 13, 12, 0)],
+  ];
+  for (const [label, now, want] of cases) {
+    const got = snoozeUntil(now);
+    assert.equal(pacificHour(got.getTime()), 4, label);
+    assert.equal(got.getTime(), want, label);
+  }
+});
+
+test("the snooze ends at 4 AM across the daylight-saving change too", () => {
+  const summer = snoozeUntil(Date.UTC(2026, 6, 15, 17, 0));       // 10 AM PDT
+  assert.equal(pacificHour(summer.getTime()), 4);
+  assert.equal(summer.getTime(), Date.UTC(2026, 6, 16, 11, 0));  // 4 AM PDT = 11:00 UTC
+});
+
+test("the token is stable, 22 characters, and different for another topic or another key", async () => {
+  const a = await snoozeToken(ADMIN, "swell-" + "a".repeat(24));
+  assert.equal(a, await snoozeToken(ADMIN, "swell-" + "a".repeat(24)));
+  assert.match(a, /^[A-Za-z0-9_-]{22}$/);
+  assert.notEqual(a, await snoozeToken(ADMIN, "swell-" + "b".repeat(24)));
+  assert.notEqual(a, await snoozeToken("x".repeat(40), "swell-" + "a".repeat(24)));
+});
+
+test("the admin listing hands the job each person's snooze token, and no snooze at first", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  assert.match(made.topic, TOPIC_RE);
+  const row = await adminRow(env, made.topic);
+  assert.equal(row.snooze, await snoozeToken(ADMIN, made.topic));
+  assert.equal(row.snoozed_until, null);
+  assert.equal(made.snoozed_until, null);
+});
+
+test("the owner's own view includes the token, so the page's test alert can carry the button", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  assert.equal(made.snooze, token);
+  const got = await json(await call(env, "GET", `/api/profile/${made.id}`, { now: TEN_AM }));
+  assert.equal(got.snooze, token);
+  const put = await json(await call(env, "PUT", `/api/profile/${made.id}`, { body: PROFILE, now: TEN_AM }));
+  assert.equal(put.snooze, token);
+});
+
+test("tapping the button snoozes that profile until tomorrow 4 AM and the listing says so", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  const res = await call(env, "POST", `/api/snooze/${made.topic}/${token}`, { now: TEN_AM });
+  assert.equal(res.status, 200);
+  const body = await json(res);
+  assert.equal(body.ok, true);
+  assert.equal(body.until, "2026-12-13T12:00:00.000Z");
+  assert.equal((await adminRow(env, made.topic)).snoozed_until, body.until);
+  // KV is told when to forget it.
+  assert.equal(env.PROFILES.expiry.get("z:" + made.topic), Date.parse(body.until) / 1000);
+});
+
+test("a snooze ends by itself", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  await call(env, "POST", `/api/snooze/${made.topic}/${await snoozeToken(ADMIN, made.topic)}`, { now: TEN_AM });
+  assert.equal(await snoozedUntil(env, made.topic, Date.UTC(2026, 11, 13, 11, 59)), "2026-12-13T12:00:00.000Z");
+  assert.equal(await snoozedUntil(env, made.topic, Date.UTC(2026, 11, 13, 12, 0, 1)), null);
+});
+
+test("a wrong token, a bad topic or no admin key is refused and changes nothing", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const good = await snoozeToken(ADMIN, made.topic);
+  for (const path of [
+    `/api/snooze/${made.topic}/${"A".repeat(22)}`,
+    `/api/snooze/${made.topic}/${good.slice(0, 21)}`,
+    `/api/snooze/swell-${"c".repeat(24)}/${good}`,
+    `/api/snooze/not-a-topic/${good}`,
+  ]) {
+    assert.equal((await call(env, "POST", path, { now: TEN_AM })).status, 404, path);
+  }
+  assert.equal(await env.PROFILES.get("z:" + made.topic), null);
+  const bare = { PROFILES: new FakeKV(), ALLOWED_ORIGINS: SITE };
+  assert.equal((await call(bare, "POST", `/api/snooze/${made.topic}/${good}`, { now: TEN_AM })).status, 503);
+});
+
+test("only POST snoozes, and a browser from another site cannot", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const path = `/api/snooze/${made.topic}/${await snoozeToken(ADMIN, made.topic)}`;
+  assert.equal((await call(env, "GET", path, { now: TEN_AM })).status, 404);
+  assert.equal((await call(env, "POST", path, { now: TEN_AM, headers: { Origin: "https://evil.example" } })).status, 403);
+  assert.equal(await env.PROFILES.get("z:" + made.topic), null);
+});
+
+test("snoozing is rate limited per address", async () => {
+  const env = makeEnv();
+  env.SNOOZE_LIMIT_PER_HOUR = "2";
+  const made = await makeProfile(env);
+  const path = `/api/snooze/${made.topic}/${await snoozeToken(ADMIN, made.topic)}`;
+  assert.equal((await call(env, "POST", path, { now: TEN_AM })).status, 200);
+  assert.equal((await call(env, "POST", path, { now: TEN_AM })).status, 200);
+  assert.equal((await call(env, "POST", path, { now: TEN_AM })).status, 429);
+});
+
+test("editing the profile keeps the snooze, and the profile page can read it", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  await call(env, "POST", `/api/snooze/${made.topic}/${await snoozeToken(ADMIN, made.topic)}`, { now: TEN_AM });
+  const put = await call(env, "PUT", `/api/profile/${made.id}`, { body: { ...PROFILE, name: "Renamed" }, now: TEN_AM });
+  assert.equal(put.status, 200);
+  assert.equal((await json(put)).snoozed_until, "2026-12-13T12:00:00.000Z");
+  const get = await call(env, "GET", `/api/profile/${made.id}`, { now: TEN_AM });
+  assert.equal((await json(get)).snoozed_until, "2026-12-13T12:00:00.000Z");
+});
+
+test("the owner can resume early, and a token cannot resume", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  await call(env, "POST", `/api/snooze/${made.topic}/${await snoozeToken(ADMIN, made.topic)}`, { now: TEN_AM });
+  assert.equal((await call(env, "DELETE", `/api/profile/${"x".repeat(22)}/snooze`, { now: TEN_AM })).status, 404);
+  assert.notEqual(await env.PROFILES.get("z:" + made.topic), null);
+  assert.equal((await call(env, "DELETE", `/api/profile/${made.id}/snooze`, { now: TEN_AM })).status, 204);
+  assert.equal(await env.PROFILES.get("z:" + made.topic), null);
+  assert.equal((await adminRow(env, made.topic)).snoozed_until, null);
+});
+
+test("deleting a profile clears its snooze", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  await call(env, "POST", `/api/snooze/${made.topic}/${await snoozeToken(ADMIN, made.topic)}`, { now: TEN_AM });
+  assert.equal((await call(env, "DELETE", `/api/profile/${made.id}`, { now: TEN_AM })).status, 204);
+  assert.equal(await env.PROFILES.get("z:" + made.topic), null);
+});

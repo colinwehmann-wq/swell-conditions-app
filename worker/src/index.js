@@ -10,7 +10,9 @@
 //   PUT    /api/profile/:id             -> { id, topic, profile }     (replaces the profile)
 //   DELETE /api/profile/:id             -> 204
 //   DELETE /api/profile/:id/snooze      -> 204                        (resume alerts early)
-//   POST   /api/snooze/:topic/:token    -> { ok, until }              (the alert's snooze button; token from snooze.js)
+//   POST   /api/snooze/:topic/:token    -> { ok, until }              (the alert's snooze button; token from snooze.js; also
+//                                                                      sends a "snoozed" notification, with an Undo button, to the person's channel)
+//   POST   /api/unsnooze/:topic/:token  -> { ok, was_snoozed }        (that Undo button; sends an "alerts back on" notification)
 //   GET    /api/admin/profiles?cursor=  -> { profiles: [...], cursor }  (Bearer ADMIN_KEY: the alert job)
 //
 // Bindings: PROFILES (KV), ADMIN_KEY (secret), ALLOWED_ORIGINS (comma-separated, set in wrangler.toml),
@@ -22,7 +24,7 @@
 
 import { dispatch, dispatchSite, lastDispatch, SITE_META_KEY } from "./dispatch.js";
 import { cleanFeedback, KEEP_SECONDS, PREFIX as FEEDBACK_PREFIX } from "./feedback.js";
-import { KEY as SNOOZE_KEY, snoozedUntil, snoozeToken, snoozeUntil, TOPIC_RE } from "./snooze.js";
+import { confirmSnooze, confirmUnsnooze, KEY as SNOOZE_KEY, snoozedUntil, snoozeToken, snoozeUntil, TOPIC_RE } from "./snooze.js";
 import { clean } from "./validate.js";
 
 const MAX_BODY_BYTES = 8192;
@@ -152,7 +154,9 @@ async function adminList(request, env, url) {
   return reply(request, env, 200, { profiles, cursor: page.list_complete ? null : page.cursor });
 }
 
-export async function handle(request, env, now = Date.now()) {
+// `deps` is for tests and for Cloudflare: fetch (outgoing requests) and waitUntil (finish work after replying).
+export async function handle(request, env, now = Date.now(), deps = {}) {
+  deps = { fetch: deps.fetch || fetch, waitUntil: deps.waitUntil || ((promise) => promise) };
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method;
@@ -240,10 +244,11 @@ export async function handle(request, env, now = Date.now()) {
     return reply(request, env, 204, null);
   }
 
-  // The alert's snooze button. It carries no Origin (the ntfy app calls it), and the token is the only credential.
-  const snooze = path.match(/^\/api\/snooze\/([^/]+)\/([^/]+)$/);
+  // The alert's snooze button, and the Undo button on its confirmation. They carry no Origin (the ntfy app calls them), and the
+  // token is the only credential: it can snooze or un-snooze that one profile and do nothing else.
+  const snooze = path.match(/^\/api\/(snooze|unsnooze)\/([^/]+)\/([^/]+)$/);
   if (snooze && method === "POST") {
-    const [, topic, token] = snooze;
+    const [, action, topic, token] = snooze;
     if (!env.ADMIN_KEY) return reply(request, env, 503, { error: "Snooze is not configured." });
     if (!TOPIC_RE.test(topic) || !(await safeEqual(token, await snoozeToken(env.ADMIN_KEY, topic)))) {
       return reply(request, env, 404, { error: "Not found." });
@@ -251,8 +256,23 @@ export async function handle(request, env, now = Date.now()) {
     if (await overLimit(request, env, now, "snooze", Number(env.SNOOZE_LIMIT_PER_HOUR) || 20)) {
       return reply(request, env, 429, { error: "Too many snoozes. Try again later." }, { "Retry-After": "3600" });
     }
-    const until = snoozeUntil(now).toISOString();
-    await env.PROFILES.put(SNOOZE_KEY(topic), until, { expiration: Math.ceil(Date.parse(until) / 1000) });
+    const current = await snoozedUntil(env, topic, now);
+
+    if (action === "unsnooze") {
+      // Nothing to undo (already undone, or it ended): say nothing more, so a few taps are not a few notifications.
+      if (!current) return reply(request, env, 200, { ok: true, was_snoozed: false });
+      await env.PROFILES.delete(SNOOZE_KEY(topic));
+      deps.waitUntil(confirmUnsnooze(env, topic, deps.fetch));
+      return reply(request, env, 200, { ok: true, was_snoozed: true });
+    }
+
+    // Already snoozed (a second tap): leave it alone and say nothing more.
+    if (current) return reply(request, env, 200, { ok: true, until: current, already: true });
+    const end = snoozeUntil(now);
+    const until = end.toISOString();
+    await env.PROFILES.put(SNOOZE_KEY(topic), until, { expiration: Math.ceil(end.getTime() / 1000) });
+    // The confirmation goes out after the reply, so the ntfy app is not kept waiting on it. Its Undo button calls the other half of this route.
+    deps.waitUntil(confirmSnooze(env, topic, end, `${url.origin}/api/unsnooze/${topic}/${token}`, deps.fetch));
     return reply(request, env, 200, { ok: true, until });
   }
 
@@ -260,8 +280,8 @@ export async function handle(request, env, now = Date.now()) {
 }
 
 export default {
-  fetch(request, env) {
-    return handle(request, env);
+  fetch(request, env, ctx) {
+    return handle(request, env, Date.now(), { waitUntil: (promise) => ctx.waitUntil(promise) });
   },
   // Runs on the cron trigger in wrangler.toml: wake the alert job on GitHub (see dispatch.js).
   scheduled(event, env, ctx) {

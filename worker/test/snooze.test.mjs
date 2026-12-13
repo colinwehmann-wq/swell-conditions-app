@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handle } from "../src/index.js";
-import { snoozeToken, snoozeUntil, snoozedUntil, TOPIC_RE } from "../src/snooze.js";
+import { snoozeLabel, snoozeToken, snoozeUntil, snoozedUntil, TOPIC_RE } from "../src/snooze.js";
 import { pacificHour } from "../src/dispatch.js";
 
 const SITE = "https://colinwehmann-wq.github.io";
@@ -20,11 +20,24 @@ class FakeKV {
   }
 }
 const makeEnv = () => ({ PROFILES: new FakeKV(), ADMIN_KEY: ADMIN, ALLOWED_ORIGINS: SITE });
-const call = (env, method, path, { body, headers = {}, now, ip = "203.0.113.9" } = {}) =>
-  handle(new Request("https://api.example.test" + path, {
+// Outgoing requests (the ntfy confirmation) are caught in env.sent and never leave the test; waitUntil work is finished before
+// the call returns, as Cloudflare does after replying.
+const call = async (env, method, path, { body, headers = {}, now, ip = "203.0.113.9", failNtfy = false } = {}) => {
+  const pending = [];
+  const res = await handle(new Request("https://api.example.test" + path, {
     method, headers: { "CF-Connecting-IP": ip, ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
-  }), env, now);
+  }), env, now, {
+    fetch: async (url, init) => {
+      if (failNtfy) throw new Error("ntfy is down");
+      (env.sent ||= []).push({ url, init });
+      return { ok: true };
+    },
+    waitUntil: (promise) => pending.push(promise),
+  });
+  await Promise.all(pending);
+  return res;
+};
 const json = async (res) => JSON.parse(await res.text());
 const PROFILE = { name: "Test", breaks: ["swamis"], prefs: { height_ft: [3, 6], wind: "offshore" } };
 
@@ -177,4 +190,167 @@ test("deleting a profile clears its snooze", async () => {
   await call(env, "POST", `/api/snooze/${made.topic}/${await snoozeToken(ADMIN, made.topic)}`, { now: TEN_AM });
   assert.equal((await call(env, "DELETE", `/api/profile/${made.id}`, { now: TEN_AM })).status, 204);
   assert.equal(await env.PROFILES.get("z:" + made.topic), null);
+});
+
+const tap = (env, made, opts = {}) => call(env, "POST", `/api/snooze/${made.topic}/${opts.token}`, { now: TEN_AM, ...opts });
+
+test("the label says the day and time in Pacific, without a comma", () => {
+  assert.equal(snoozeLabel(new Date(Date.UTC(2026, 11, 13, 12, 0))), "Sun 4:00 AM");
+  assert.equal(snoozeLabel(new Date(Date.UTC(2026, 6, 16, 11, 0))), "Thu 4:00 AM");
+});
+
+test("tapping snooze sends one confirmation to that person's own channel and nowhere else", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  assert.equal((await tap(env, made, { token })).status, 200);
+  assert.equal(env.sent.length, 1);
+  const { url, init } = env.sent[0];
+  assert.equal(url, `https://ntfy.sh/${made.topic}`);
+  assert.equal(init.method, "POST");
+  assert.equal(init.headers.Title, "Swell Check alerts snoozed");
+  assert.equal(init.headers.Click, `${SITE}/swell-conditions-app/profile/`);
+  assert.match(init.body, /paused until Sun 4:00 AM \(Pacific\)/);
+  assert.match(init.body, /Tap Undo if that was a mistake/);
+  assert.equal(init.headers.Actions, `http, Undo, https://api.example.test/api/unsnooze/${made.topic}/${token}, method=POST, clear=true`);
+});
+
+test("the token rides only in the Undo button, never in the text, and the profile id is never sent", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  const { init } = env.sent[0];
+  assert.ok(!init.body.includes(token));
+  assert.ok(!init.headers.Title.includes(token) && !init.headers.Click.includes(token));
+  assert.ok(init.headers.Actions.includes(token));
+  assert.ok(!JSON.stringify(env.sent[0]).includes(made.id));
+});
+
+test("a second tap while snoozed changes nothing and sends nothing more", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  const first = await json(await tap(env, made, { token }));
+  const writes = env.PROFILES.expiry.size;
+  const second = await json(await tap(env, made, { token }));
+  assert.equal(second.until, first.until);
+  assert.equal(second.already, true);
+  assert.equal(env.sent.length, 1);
+  assert.equal(env.PROFILES.expiry.size, writes);
+});
+
+test("a snooze that has ended can be started again, and says so again", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  const nextDay = Date.UTC(2026, 11, 13, 20, 0);          // after the first snooze ended
+  const again = await json(await call(env, "POST", `/api/snooze/${made.topic}/${token}`, { now: nextDay }));
+  assert.equal(again.already, undefined);
+  assert.equal(env.sent.length, 2);
+});
+
+test("if ntfy is down the snooze still works", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  const res = await tap(env, made, { token, failNtfy: true });
+  assert.equal(res.status, 200);
+  assert.equal((await json(res)).ok, true);
+  assert.equal((await adminRow(env, made.topic)).snoozed_until, "2026-12-13T12:00:00.000Z");
+});
+
+test("a refused or wrong-token tap sends no confirmation", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  assert.equal((await tap(env, made, { token: "A".repeat(22) })).status, 404);
+  assert.equal((env.sent || []).length, 0);
+});
+
+test("the confirmation goes to the configured ntfy server and site", async () => {
+  const env = makeEnv();
+  env.NTFY_SERVER = "https://ntfy.example.test/";
+  env.SITE_URL = "https://site.example.test/app/";
+  const made = await makeProfile(env);
+  await tap(env, made, { token: await snoozeToken(ADMIN, made.topic) });
+  assert.equal(env.sent[0].url, `https://ntfy.example.test/${made.topic}`);
+  assert.equal(env.sent[0].init.headers.Click, "https://site.example.test/app/profile/");
+});
+
+const undo = (env, made, opts = {}) => call(env, "POST", `/api/unsnooze/${made.topic}/${opts.token}`, { now: TEN_AM, ...opts });
+
+test("Undo ends the snooze at once and sends an 'alerts back on' notification", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  const res = await undo(env, made, { token });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await json(res), { ok: true, was_snoozed: true });
+  assert.equal(await env.PROFILES.get("z:" + made.topic), null);
+  assert.equal((await adminRow(env, made.topic)).snoozed_until, null);
+  assert.equal(env.sent.length, 2);
+  const { url, init } = env.sent[1];
+  assert.equal(url, `https://ntfy.sh/${made.topic}`);
+  assert.equal(init.headers.Title, "Swell Check alerts are back on");
+  assert.match(init.body, /Snooze undone/);
+  assert.equal(init.headers.Actions, undefined);                 // nothing left to undo
+  assert.ok(!JSON.stringify(init).includes(token));
+});
+
+test("Undo with nothing to undo says nothing, however many times it is tapped", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  assert.deepEqual(await json(await undo(env, made, { token })), { ok: true, was_snoozed: false });
+  await tap(env, made, { token });
+  await undo(env, made, { token });
+  assert.deepEqual(await json(await undo(env, made, { token })), { ok: true, was_snoozed: false });
+  assert.equal(env.sent.length, 2);                              // the snooze confirmation and one "back on"
+});
+
+test("after an Undo the person can snooze again and gets a fresh confirmation", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  await undo(env, made, { token });
+  const again = await json(await tap(env, made, { token }));
+  assert.equal(again.already, undefined);
+  assert.equal(env.sent.length, 3);
+  assert.equal((await adminRow(env, made.topic)).snoozed_until, again.until);
+});
+
+test("Undo needs the right token, the POST method and no foreign origin", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  assert.equal((await undo(env, made, { token: "A".repeat(22) })).status, 404);
+  assert.equal((await call(env, "GET", `/api/unsnooze/${made.topic}/${token}`, { now: TEN_AM })).status, 404);
+  assert.equal((await call(env, "POST", `/api/unsnooze/${made.topic}/${token}`, { now: TEN_AM, headers: { Origin: "https://evil.example" } })).status, 403);
+  assert.notEqual(await env.PROFILES.get("z:" + made.topic), null);          // still snoozed
+  assert.equal(env.sent.length, 1);
+});
+
+test("Undo still works if ntfy is down", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  const res = await undo(env, made, { token, failNtfy: true });
+  assert.equal(res.status, 200);
+  assert.equal(await env.PROFILES.get("z:" + made.topic), null);
+});
+
+test("snoozes and undos share one hourly allowance", async () => {
+  const env = makeEnv();
+  env.SNOOZE_LIMIT_PER_HOUR = "3";
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  assert.equal((await tap(env, made, { token })).status, 200);
+  assert.equal((await undo(env, made, { token })).status, 200);
+  assert.equal((await tap(env, made, { token })).status, 200);
+  assert.equal((await undo(env, made, { token })).status, 429);
 });

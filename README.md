@@ -133,7 +133,8 @@ page that offers it goes live, or saved busy times would be dropped; the page wa
 
 **Snooze.** Every alert a profile gets has a "Snooze until tomorrow" button (an ntfy action). Tapping it mutes that person's
 alerts until 4 AM Pacific, using a link whose token can do nothing else. The My alerts page shows when a snooze ends and has a
-"Resume alerts" button. The service must be deployed before the alert job starts sending the button, because the job reads each
+"Resume alerts" button, and the first tap sends a short "alerts snoozed" notification, with an Undo button, to the person's own channel so they can
+see it worked and take it back. The service must be deployed before the alert job starts sending the button, because the job reads each
 person's snooze token from it. Your own digest and break alerts (the owner's private topic) do not have the button.
 
 - [`worker/`](worker/README.md): the profile service, a small Cloudflare Worker with KV storage, free at this scale.

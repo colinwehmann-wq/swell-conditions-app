@@ -18,8 +18,9 @@ person's alerts are sent to.
 | `GET /api/profile/:id` | Read it. |
 | `PUT /api/profile/:id` | Replace it. The topic never changes. |
 | `DELETE /api/profile/:id` | Delete it (204). Also ends any snooze. |
+| `POST /api/unsnooze/:topic/:token` | The Undo button on the snooze confirmation: ends the snooze at once and sends an "alerts are back on" notification. Same token and rate limit as snoozing. Does nothing, and sends nothing, if there is no snooze to undo. |
 | `DELETE /api/profile/:id/snooze` | Resume alerts early (204). |
-| `POST /api/snooze/:topic/:token` | The alert's "Snooze until tomorrow" button. The token is an HMAC of the topic under `ADMIN_KEY`, so it can only snooze that one profile. Mutes alerts until the first 4 AM Pacific at least five hours away. Kept under `z:<topic>` with a KV expiry, apart from the profile. Rate limited (`SNOOZE_LIMIT_PER_HOUR`, default 20). |
+| `POST /api/snooze/:topic/:token` | The alert's "Snooze until tomorrow" button. The token is an HMAC of the topic under `ADMIN_KEY`, so it can only snooze that one profile. Mutes alerts until the first 4 AM Pacific at least five hours away. Kept under `z:<topic>` with a KV expiry, apart from the profile. Rate limited (`SNOOZE_LIMIT_PER_HOUR`, default 20). After a first tap it sends a short "alerts snoozed" notification, with an Undo button, to that person's own ntfy channel (the iPhone app shows nothing when a button succeeds); further taps while snoozed change nothing and send nothing. Optional vars: `NTFY_SERVER`, `SITE_URL`. |
 | `GET /api/admin/profiles?cursor=` | Every profile, 100 at a time, for the alert job. Needs `Authorization: Bearer <ADMIN_KEY>`. Never returns ids. Each row also carries that person's snooze `token` and `snoozed_until`. |
 | `POST /api/feedback` | Store a piece of site feedback (a break's "better / about right / worse than rated" and a note, or a general note). 201. |
 | `GET /api/admin/feedback?after=` | New feedback, oldest first, for the job that forwards it to the owner's phone. Same key as the profile listing. |

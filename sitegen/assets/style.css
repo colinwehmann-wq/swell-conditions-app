@@ -226,7 +226,7 @@ a.hero-fig:hover .fig-name { text-decoration: underline; }
 @media (max-width: 760px) { .how { grid-template-columns: 1fr; } }
 
 /* ---- spot page ---- */
-.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 0; border: 1px solid var(--hair); border-radius: 8px; background: var(--surface); }
+.stats { display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr); gap: 0; margin: 0; border: 1px solid var(--hair); border-radius: 8px; background: var(--surface); }
 .stat { padding: 18px 16px; border-right: 1px solid var(--hair); }
 .stat:last-child { border-right: 0; }
 .stat dt { font-size: 0.8rem; color: var(--ink-2); margin-bottom: 4px; }
@@ -237,6 +237,7 @@ a.hero-fig:hover .fig-name { text-decoration: underline; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat { border-bottom: 1px solid var(--hair); }
   .stat:nth-child(2n) { border-right: 0; }
+  .stat:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
 }
 
 .week { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--hair); }

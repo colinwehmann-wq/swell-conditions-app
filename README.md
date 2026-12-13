@@ -65,6 +65,12 @@ swell height in range, swell period, swell direction hitting the break, wind
 `alert_score_min` (default 70, a rating of 7) **and** it passes hard gates: height in the OK
 band, period at or above the minimum, and wind not blown out.
 
+Every height the score uses is **swell height**, measured offshore. The site and alerts also show an
+estimated **surf height**, the size of the waves at the beach, as a range (`sources/surf.py`): swell height times
+about 1.2. It is calibrated against three years of the National Weather Service's San Diego surf forecasts
+(`python3 -I tools/fit_surf_estimate.py --srf <folder of SRFSGX text files>`), is usually within about a foot, and is one
+county-wide guess, not a per-break one. It never feeds the score.
+
 Verdicts: `GO` (on now) · `LATER` (a window opens later today) · `MARGINAL` · `FLAT`.
 
 **Upcoming-window alerts.** At each run the checker looks ahead to the next

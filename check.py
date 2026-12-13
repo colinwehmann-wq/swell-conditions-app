@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import config
 import sitegen
-from sources import cdip, evaluate, forecast, http, ndbc, notify, tides, verify
+from sources import cdip, evaluate, forecast, http, ndbc, notify, surf, tides, verify
 from sources.words import (
     compass as _compass,
     power_words as _power_words,
@@ -413,8 +413,9 @@ def format_check(res, now):
         "",
         _bottom_line([res]),
         "",
-        "(%s · %s ft swell @ %s s from the %s, wind %s kt)" % (
+        "(%s · surf about %s · %s ft swell @ %s s from the %s, wind %s kt)" % (
             src,
+            surf.range_text(h),
             "%.1f" % h if h is not None else "?",
             "%.0f" % p if p is not None else "?",
             _compass(sd),
@@ -433,7 +434,7 @@ def _best_first(results):
 def _digest_row(res):
     h, p, sd, wk, wd, tf = res["now_cond"]
     r = _rating(res["rating_score"])
-    size = "%.1f ft swell" % h if h is not None else "? ft swell"
+    size = "surf %s (%.1f ft swell)" % (surf.range_text(h), h) if h is not None else "surf ? ft"
     per = " @ %.0fs" % p if (p is not None and p >= 12) else ""
     if wk is None:
         wind = "wind ?"

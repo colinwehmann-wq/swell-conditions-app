@@ -293,3 +293,11 @@ upstream buoys, wind and nearshore transformation), is in
 ## Running it automatically
 
 See [`SCHEDULING.md`](SCHEDULING.md).
+
+## License
+
+Swell Check is source-available under the [PolyForm Strict License 1.0.0](LICENSE): you can read it and use it for
+noncommercial purposes, but you cannot copy it into your own product, distribute it or make changes based on it.
+For anything else, ask the owner. Third-party material (Leaflet, the break photos, and the data providers) is under
+its own terms: see [NOTICE.md](NOTICE.md). The plan for what stays public as the project grows is in
+[docs/PUBLIC_VS_PRIVATE_PLAN.md](docs/PUBLIC_VS_PRIVATE_PLAN.md).

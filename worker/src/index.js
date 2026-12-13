@@ -137,7 +137,7 @@ async function adminFeedback(request, env, url) {
   return reply(request, env, 200, { items, last: items.length ? items[items.length - 1].t : after || null });
 }
 
-async function adminList(request, env, url) {
+async function adminList(request, env, url, now) {
   const denied = await adminDenied(request, env);
   if (denied) return denied;
   const page = await env.PROFILES.list({ prefix: "p:", limit: PAGE, cursor: url.searchParams.get("cursor") || undefined });
@@ -145,7 +145,6 @@ async function adminList(request, env, url) {
   // The id is the owner's secret, so it is never handed to the alert job: the topic names a profile there.
   // Each person's snooze token and any snooze in force ride along: the job puts the token in the alert's button and
   // skips anyone who is snoozed.
-  const now = Date.now();
   const profiles = await Promise.all(rows.filter(Boolean).map(async ({ topic, updated, ...profile }) => ({
     topic,
     updated,
@@ -172,7 +171,7 @@ export async function handle(request, env, now = Date.now(), deps = {}) {
   }
 
   if (path === "/api/health" && method === "GET") return reply(request, env, 200, { ok: true, dispatch: await lastDispatch(env), site: await lastDispatch(env, SITE_META_KEY) });
-  if (path === "/api/admin/profiles" && method === "GET") return adminList(request, env, url);
+  if (path === "/api/admin/profiles" && method === "GET") return adminList(request, env, url, now);
   if (path === "/api/admin/feedback" && method === "GET") return adminFeedback(request, env, url);
 
   if (path === "/api/feedback" && method === "POST") {

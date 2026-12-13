@@ -52,20 +52,36 @@ export function snoozeLabel(date) {
 
 export const SITE_URL = "https://colinwehmann-wq.github.io/swell-conditions-app";
 
-// Tell the person, on their own private channel, that the tap worked. The ntfy app on an iPhone shows nothing when an
-// alert's button succeeds, so without this a tap looks like it did nothing. Never throws: a failed confirmation must not
-// undo the snooze, and the person can always see it on the My alerts page.
-export async function confirmSnooze(env, topic, until, fetchImpl = fetch) {
-  const site = (env.SITE_URL || SITE_URL).replace(/\/+$/, "");
+// One short message to the person's own private channel. The ntfy app on an iPhone shows nothing when an alert's button
+// succeeds, so without these a tap looks like it did nothing. Never throws: a failed message must not undo the change, and
+// the person can always see the state on the My alerts page.
+async function tell(env, topic, headers, body, fetchImpl) {
   const server = (env.NTFY_SERVER || "https://ntfy.sh").replace(/\/+$/, "");
   try {
-    const res = await fetchImpl(`${server}/${topic}`, {
-      method: "POST",
-      headers: { Title: "Swell Check alerts snoozed", Tags: "zzz", Click: `${site}/profile/` },
-      body: `Your alerts are paused until ${snoozeLabel(until)} (Pacific). Tap here to open My alerts, where you can resume them sooner.`,
-    });
+    const res = await fetchImpl(`${server}/${topic}`, { method: "POST", headers, body });
     return res.ok;
   } catch {
     return false;
   }
+}
+
+const profileUrl = (env) => `${(env.SITE_URL || SITE_URL).replace(/\/+$/, "")}/profile/`;
+
+// "Snoozed until ...", with an Undo button for a tap made by mistake. `undoUrl` is the unsnooze link for this profile; it
+// rides only in the button, never in the text.
+export function confirmSnooze(env, topic, until, undoUrl, fetchImpl = fetch) {
+  return tell(env, topic, {
+    Title: "Swell Check alerts snoozed",
+    Tags: "zzz",
+    Click: profileUrl(env),
+    Actions: `http, Undo, ${undoUrl}, method=POST, clear=true`,
+  }, `Your alerts are paused until ${snoozeLabel(until)} (Pacific). Tap Undo if that was a mistake, or tap here to open My alerts.`, fetchImpl);
+}
+
+export function confirmUnsnooze(env, topic, fetchImpl = fetch) {
+  return tell(env, topic, {
+    Title: "Swell Check alerts are back on",
+    Tags: "ocean",
+    Click: profileUrl(env),
+  }, "Snooze undone. You will get alerts again, starting with the next check (within about half an hour).", fetchImpl);
 }

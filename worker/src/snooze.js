@@ -59,8 +59,10 @@ async function tell(env, topic, headers, body, fetchImpl) {
   const server = (env.NTFY_SERVER || "https://ntfy.sh").replace(/\/+$/, "");
   try {
     const res = await fetchImpl(`${server}/${topic}`, { method: "POST", headers, body });
+    if (!res.ok) console.log(`ntfy confirmation refused: HTTP ${res.status}`);       // visible in `wrangler tail`; never the topic or token
     return res.ok;
-  } catch {
+  } catch (e) {
+    console.log(`ntfy confirmation failed: ${e && e.name}`);
     return false;
   }
 }

@@ -24,7 +24,7 @@
 
 import { dispatch, dispatchSite, lastDispatch, SITE_META_KEY } from "./dispatch.js";
 import { cleanFeedback, KEEP_SECONDS, PREFIX as FEEDBACK_PREFIX } from "./feedback.js";
-import { confirmSnooze, confirmUnsnooze, KEY as SNOOZE_KEY, snoozedUntil, snoozeToken, snoozeUntil, TOPIC_RE } from "./snooze.js";
+import { claimNotice, confirmSnooze, confirmUnsnooze, defaultSleep, KEY as SNOOZE_KEY, releaseNotice, snoozedUntil, snoozeToken, snoozeUntil, TOPIC_RE } from "./snooze.js";
 import { clean } from "./validate.js";
 
 const MAX_BODY_BYTES = 8192;
@@ -90,7 +90,9 @@ async function overLimit(request, env, now, kind, limit) {
   const key = `rl:${kind}:${hex((await digest(ip)).slice(0, 8))}:${hour}`;
   const used = Number(await env.PROFILES.get(key)) || 0;
   if (used >= limit) return true;
-  await env.PROFILES.put(key, String(used + 1), { expirationTtl: 3700 });
+  // KV allows one write a second per key, and a burst of quick taps would hit that. Counting is best effort: a refused write
+  // must not turn the request into an error.
+  try { await env.PROFILES.put(key, String(used + 1), { expirationTtl: 3700 }); } catch { /* not counted */ }
   return false;
 }
 
@@ -156,7 +158,7 @@ async function adminList(request, env, url) {
 
 // `deps` is for tests and for Cloudflare: fetch (outgoing requests) and waitUntil (finish work after replying).
 export async function handle(request, env, now = Date.now(), deps = {}) {
-  deps = { fetch: deps.fetch || fetch, waitUntil: deps.waitUntil || ((promise) => promise) };
+  deps = { fetch: deps.fetch || fetch, sleep: deps.sleep || defaultSleep, waitUntil: deps.waitUntil || ((promise) => promise) };
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method;
@@ -253,26 +255,37 @@ export async function handle(request, env, now = Date.now(), deps = {}) {
     if (!TOPIC_RE.test(topic) || !(await safeEqual(token, await snoozeToken(env.ADMIN_KEY, topic)))) {
       return reply(request, env, 404, { error: "Not found." });
     }
-    if (await overLimit(request, env, now, "snooze", Number(env.SNOOZE_LIMIT_PER_HOUR) || 20)) {
+    if (await overLimit(request, env, now, "snooze", Number(env.SNOOZE_LIMIT_PER_HOUR) || 40)) {
       return reply(request, env, 429, { error: "Too many snoozes. Try again later." }, { "Retry-After": "3600" });
     }
     const current = await snoozedUntil(env, topic, now);
+    const undoUrl = `${url.origin}/api/unsnooze/${topic}/${token}`;
+    // Messages go out after the reply, so the ntfy app is not kept waiting. One that ntfy never takes frees its claim.
+    const notify = (kind, sent) => deps.waitUntil(sent.then((ok) => ok || releaseNotice(env, kind, topic)));
 
     if (action === "unsnooze") {
-      // Nothing to undo (already undone, or it ended): say nothing more, so a few taps are not a few notifications.
-      if (!current) return reply(request, env, 200, { ok: true, was_snoozed: false });
-      await env.PROFILES.delete(SNOOZE_KEY(topic));
-      deps.waitUntil(confirmUnsnooze(env, topic, deps.fetch));
-      return reply(request, env, 200, { ok: true, was_snoozed: true });
+      if (current) {
+        await env.PROFILES.delete(SNOOZE_KEY(topic));
+        await claimNotice(env, "u", topic, now, true);
+        notify("u", confirmUnsnooze(env, topic, deps.fetch, deps.sleep));
+        return reply(request, env, 200, { ok: true, was_snoozed: true });
+      }
+      // Nothing to undo. If the person never saw the "back on" message (ntfy can refuse one), say it again, once a minute at most.
+      if (await claimNotice(env, "u", topic, now)) notify("u", confirmUnsnooze(env, topic, deps.fetch, deps.sleep));
+      return reply(request, env, 200, { ok: true, was_snoozed: false });
     }
 
-    // Already snoozed (a second tap): leave it alone and say nothing more.
-    if (current) return reply(request, env, 200, { ok: true, until: current, already: true });
+    // Already snoozed (a repeat tap): change nothing, but repeat the confirmation if it may not have been seen.
+    if (current) {
+      if (await claimNotice(env, "z", topic, now)) notify("z", confirmSnooze(env, topic, new Date(current), undoUrl, deps.fetch, deps.sleep));
+      return reply(request, env, 200, { ok: true, until: current, already: true });
+    }
     const end = snoozeUntil(now);
     const until = end.toISOString();
     await env.PROFILES.put(SNOOZE_KEY(topic), until, { expiration: Math.ceil(end.getTime() / 1000) });
-    // The confirmation goes out after the reply, so the ntfy app is not kept waiting on it. Its Undo button calls the other half of this route.
-    deps.waitUntil(confirmSnooze(env, topic, end, `${url.origin}/api/unsnooze/${topic}/${token}`, deps.fetch));
+    await claimNotice(env, "z", topic, now, true);
+    // The confirmation's Undo button calls the other half of this route.
+    notify("z", confirmSnooze(env, topic, end, undoUrl, deps.fetch, deps.sleep));
     return reply(request, env, 200, { ok: true, until });
   }
 

@@ -52,38 +52,81 @@ export function snoozeLabel(date) {
 
 export const SITE_URL = "https://colinwehmann-wq.github.io/swell-conditions-app";
 
+export const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ntfy.sh limits how often one address may post, and the Worker posts from addresses that many other Workers share, so
+// ntfy sometimes answers 429 (too many requests) for no fault of ours. That is temporary: try again a few times over about
+// twenty seconds (the Worker may keep working that long after it has replied to the button).
+const RETRY_DELAYS_MS = [2000, 5000, 12000];
+
+// ntfy's own error number from a refusal ({"code":42908,...}), or null. Only the number is logged, never the text.
+async function ntfyCode(res) {
+  try {
+    const body = await res.json();
+    return Number.isInteger(body && body.code) ? body.code : null;
+  } catch {
+    return null;
+  }
+}
+
 // One short message to the person's own private channel. The ntfy app on an iPhone shows nothing when an alert's button
 // succeeds, so without these a tap looks like it did nothing. Never throws: a failed message must not undo the change, and
-// the person can always see the state on the My alerts page.
-async function tell(env, topic, headers, body, fetchImpl) {
+// the person can always see the state on the My alerts page. Returns whether ntfy took it. Logs the status and ntfy's error
+// number (visible in `wrangler tail`), never the topic or the token.
+async function tell(env, topic, headers, body, fetchImpl, sleep) {
   const server = (env.NTFY_SERVER || "https://ntfy.sh").replace(/\/+$/, "");
-  try {
-    const res = await fetchImpl(`${server}/${topic}`, { method: "POST", headers, body });
-    if (!res.ok) console.log(`ntfy confirmation refused: HTTP ${res.status}`);       // visible in `wrangler tail`; never the topic or token
-    return res.ok;
-  } catch (e) {
-    console.log(`ntfy confirmation failed: ${e && e.name}`);
-    return false;
+  for (let attempt = 0; ; attempt++) {
+    const more = attempt < RETRY_DELAYS_MS.length;
+    try {
+      const res = await fetchImpl(`${server}/${topic}`, { method: "POST", headers, body });
+      if (res.ok) return true;
+      const code = await ntfyCode(res);
+      console.log(`ntfy message refused: HTTP ${res.status}${code ? ` (ntfy code ${code})` : ""}, try ${attempt + 1}`);
+      if (!more || !(res.status === 429 || res.status >= 500)) return false;
+    } catch (e) {
+      console.log(`ntfy message failed: ${e && e.name}, try ${attempt + 1}`);
+      if (!more) return false;
+    }
+    await sleep(RETRY_DELAYS_MS[attempt]);
   }
+}
+
+// A repeat tap (the person never saw the first message, or is just tapping again) gets the message again, but at most one a
+// minute, so a few quick taps are not a few notifications. `kind` is "z" (snoozed) or "u" (back on). A real change, a new
+// snooze or an actual undo, always sends and just records the time (force). If KV cannot be reached, send anyway.
+export const NOTICE_GAP_MS = 60000;
+export async function claimNotice(env, kind, topic, now, force = false) {
+  const key = `n${kind}:${topic}`;
+  try {
+    if (!force && now - (Number(await env.PROFILES.get(key)) || 0) < NOTICE_GAP_MS) return false;
+    await env.PROFILES.put(key, String(now), { expirationTtl: 120 });
+  } catch {
+    // KV allows one write a second per key; a missed record only risks one extra message.
+  }
+  return true;
+}
+// A message that ntfy never took frees the claim, so the next tap tries again at once.
+export async function releaseNotice(env, kind, topic) {
+  try { await env.PROFILES.delete(`n${kind}:${topic}`); } catch { /* best effort */ }
 }
 
 const profileUrl = (env) => `${(env.SITE_URL || SITE_URL).replace(/\/+$/, "")}/profile/`;
 
 // "Snoozed until ...", with an Undo button for a tap made by mistake. `undoUrl` is the unsnooze link for this profile; it
 // rides only in the button, never in the text.
-export function confirmSnooze(env, topic, until, undoUrl, fetchImpl = fetch) {
+export function confirmSnooze(env, topic, until, undoUrl, fetchImpl = fetch, sleep = defaultSleep) {
   return tell(env, topic, {
     Title: "Swell Check alerts snoozed",
     Tags: "zzz",
     Click: profileUrl(env),
     Actions: `http, Undo, ${undoUrl}, method=POST, clear=true`,
-  }, `Your alerts are paused until ${snoozeLabel(until)} (Pacific). Tap Undo if that was a mistake, or tap here to open My alerts.`, fetchImpl);
+  }, `Your alerts are paused until ${snoozeLabel(until)} (Pacific). Tap Undo if that was a mistake, or tap here to open My alerts.`, fetchImpl, sleep);
 }
 
-export function confirmUnsnooze(env, topic, fetchImpl = fetch) {
+export function confirmUnsnooze(env, topic, fetchImpl = fetch, sleep = defaultSleep) {
   return tell(env, topic, {
     Title: "Swell Check alerts are back on",
     Tags: "ocean",
     Click: profileUrl(env),
-  }, "Snooze undone. You will get alerts again, starting with the next check (within about half an hour).", fetchImpl);
+  }, "Snooze undone. You will get alerts again, starting with the next check (within about half an hour).", fetchImpl, sleep);
 }

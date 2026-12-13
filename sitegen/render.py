@@ -17,6 +17,15 @@ from . import media, tide_chart
 _CLS = {"green": "good", "yellow": "ok", "orange": "serious", "red": "poor"}
 _ICO = {"green": "✓", "yellow": "!", "orange": "▼", "red": "✕"}
 
+# What the height on the site means. Every height shown (tiles, tables, week grid, alerts) is swell height from the
+# buoy, or the forecast model when the buoy has no fresh reading, never the face of the breaking wave.
+SWELL_NOTE = ("Swell height is measured offshore, not the face of the wave you ride. "
+              "Words like \u201cchest-high\u201d are a rule of thumb for what that swell usually looks like.")
+SWELL_EXPLAINER = ("The height you see is swell height: how tall the swell is offshore, from the NOAA buoy, or from the forecast "
+                   "model when the buoy has no fresh reading. It is not the size of the wave you ride. The same swell looks bigger at the "
+                   "beach when its period is long, and smaller at a break that is sheltered, so words like \u201cchest-high\u201d are a "
+                   "rule of thumb, not a promise.")
+
 _BOARD_BLURBS = [
     ("Longboard", "Small or mushy waves. Paddle power and glide do the work."),
     ("Midlength", "Small to chest-high, soft but clean. Glide and easy paddling, still turns."),
@@ -338,11 +347,11 @@ def _matrix(payload, spots=None):
             tip = "|".join([
                 "%s · %s %s" % (s["name"], e["weekday"], e["day"]),
                 "%.1f / 10 — %s" % (e["rating"], e["label"]),
-                "%s · peak ~%s" % (rng, _clock(e["peak"])),
+                "%s swell · peak ~%s" % (rng, _clock(e["peak"])),
                 "Bring: %s" % board if board else "",
                 "%s confidence" % e["confidence"].capitalize(),
             ])
-            aria = "%s, %s %s: %s, %.1f out of 10, %s." % (s["name"], e["weekday"], e["day"], e["label"], e["rating"], rng)
+            aria = "%s, %s %s: %s, %.1f out of 10, %s swell." % (s["name"], e["weekday"], e["day"], e["label"], e["rating"], rng)
             cells.append(
                 '<td><a class="cell" href="spots/%s/#week" data-tip="%s" aria-label="%s">%s'
                 '<span class="cell-size">%s</span></a></td>'
@@ -350,7 +359,7 @@ def _matrix(payload, spots=None):
         rows.append('<tr><th scope="row"><a href="spots/%s/">%s</a></th>%s</tr>' % (esc(s["slug"]), esc(s["name"]), "".join(cells)))
     return (
         '<div class="matrix-wrap"><table class="matrix"><caption class="sr">Best rating by spot and day, '
-        'with the expected size range</caption><thead><tr><th scope="col"><span class="sr">Spot</span></th>%s</tr></thead>'
+        'with the expected swell height range</caption><thead><tr><th scope="col"><span class="sr">Spot</span></th>%s</tr></thead>'
         '<tbody>%s</tbody></table></div>' % (head, "".join(rows))
     )
 
@@ -381,8 +390,8 @@ def _rated_section(spot):
         '<p class="sec-lede">Ratings are measured against this break\'s own best days, from %d years of NOAA buoy, wind and '
         'tide records. A 9 or better has turned up about %d days a year here, a 7 or better about %d.</p>'
         '<ul class="plain likes">%s</ul>'
-        '<p class="note">Typical conditions at the best hour of those days, measured at the offshore buoy, so wave size at '
-        'the beach will look different.</p></div></section>'
+        '<p class="note">Typical conditions at the best hour of those days. The height is swell height measured offshore, so the '
+        'waves at the beach will look different.</p></div></section>'
         % (esc(spot["name"]), b["years"], round(b["days_per_year"]["9"]), round(b["days_per_year"]["7"]), "".join(rows))
     )
 
@@ -418,8 +427,8 @@ def timeline_chart(spot, now_iso):
         tide = "%s ft" % _f(r["tide_ft"]) if r["tide_ft"] is not None else "—"
         tip = "|".join(["%s%s" % (_hour(r["time"]), " · now" if is_now else ""),
                         "%.1f / 10 — %s" % (r["rating"], r["label"]),
-                        "%s at %s" % (size, per), "Wind %s" % wind, "Tide %s" % tide])
-        aria = "%s: %s, %.1f out of 10, %s at %s, wind %s." % (_hour(r["time"]), r["label"], r["rating"], size, per, wind)
+                        "%s swell at %s" % (size, per), "Wind %s" % wind, "Tide %s" % tide])
+        aria = "%s: %s, %.1f out of 10, %s swell at %s, wind %s." % (_hour(r["time"]), r["label"], r["rating"], size, per, wind)
         val = '<span class="val">%.1f</span>' % r["rating"] if i == peak_i else ""
         cols.append(
             '<div class="col%s" tabindex="0" role="img" data-tip="%s" aria-label="%s">'
@@ -436,7 +445,7 @@ def timeline_chart(spot, now_iso):
         '<figcaption class="muted">Rating (1–10) for each daylight hour. Hover or focus a bar for the details.</figcaption>'
         '</figure>'
         '<details class="tv"><summary>View as a table</summary><div class="tbl-wrap"><table class="tbl">'
-        '<thead><tr><th scope="col">Hour</th><th scope="col">Rating</th><th scope="col">Size</th>'
+        '<thead><tr><th scope="col">Hour</th><th scope="col">Rating</th><th scope="col">Swell height</th>'
         '<th scope="col">Period</th><th scope="col">Wind</th><th scope="col">Tide</th></tr></thead>'
         '<tbody>%s</tbody></table></div></details>' % (yaxis, grid, "".join(cols), "".join(trs))
     )
@@ -498,7 +507,7 @@ def index_page(payload):
     )
     boards = (
         '<section id="boards" class="sec"><div class="wrap"><h2>Which board to bring</h2>'
-        '<p class="sec-lede">Every spot above comes with a pick. It\'s a rule of thumb built from the size, '
+        '<p class="sec-lede">Every spot above comes with a pick. It\'s a rule of thumb built from the swell height, '
         'the period and the wind — and it shows its reasoning.</p><dl class="boards">%s</dl></div></section>'
         % "".join('<div><dt>%s</dt><dd>%s</dd></div>' % (esc(n), esc(b)) for n, b in _BOARD_BLURBS)
     )
@@ -507,7 +516,7 @@ def index_page(payload):
         '<p class="sec-lede">A notification only when a break is genuinely worth paddling out for — '
         'plus a heads-up when a good window is about to open. No account, no email.</p>'
         '<div class="cta-card"><div><h3>Alerts tuned to you</h3>'
-        '<p>Pick your breaks and what you call ideal: wave height, wind, swell direction, tide. We message you about an hour '
+        '<p>Pick your breaks and what you call ideal: swell height, wind, swell direction, tide. We message you about an hour '
         'before those conditions peak, so you know exactly when to go.</p></div>'
         '<a class="btn btn-primary" href="profile/">Set up my alerts</a></div>'
         '<p class="sec-lede">Or follow a break or the county\'s daily digest, the same alerts for everyone:</p>'
@@ -523,16 +532,17 @@ def index_page(payload):
     )
     how = (
         '<section id="how" class="sec"><div class="wrap"><h2>How it works</h2><ol class="how">'
-        '<li><h3>Buoys first</h3><p>Wave size, period and direction come from live NOAA buoy readings. The forecast model is '
+        '<li><h3>Buoys first</h3><p>Swell height, period and direction come from live NOAA buoy readings. The forecast model is '
         'calibrated to the buoy, so its trend carries through without its coastal bias — and if a buoy goes offline the system says so '
         'and falls back to the model.</p></li>'
-        '<li><h3>Score, then gate</h3><p>Height, period, swell direction, wind and tide become a score, and the score becomes a 1–10 rating measured against that break\'s own best days. '
+        '<li><h3>Score, then gate</h3><p>Swell height, period, swell direction, wind and tide become a score, and the score becomes a 1–10 rating measured against that break\'s own best days. '
         'Hard gates sit on top: a great swell with a blown-out wind never reads as good.</p></li>'
+        '<li><h3>Swell height, not wave face</h3><p>%s</p></li>'
         '<li><h3>Look ahead</h3><p>A 7-day forecast and NOAA tide predictions find each day\'s best hour and any window worth the trip. '
         'It also warns early when a good window opens before the next check.</p></li>'
         '<li><h3>Say it plainly</h3><p>Notifications skip the jargon — "chest-high, glassy, low tide going out" — and show their numbers underneath.</p></li>'
         '</ol><p class="note">Built in dependency-free Python, rebuilt several times a day by GitHub Actions, with a test suite that runs on every change. '
-        '<a href="%s">Read the code and the roadmap.</a></p></div></section>' % esc(payload["repo_url"])
+        '<a href="%s">Read the code and the roadmap.</a></p></div></section>' % (esc(SWELL_EXPLAINER), esc(payload["repo_url"]))
     )
     return _shell("Swell Check — surf conditions for San Diego County",
                   "Live surf conditions, a 7-day outlook and opt-in alerts for %d breaks from Oceanside to the border." % total,
@@ -724,11 +734,11 @@ def profile_page(payload):
         '<button class="btn btn-ghost" type="button" data-preset="intermediate">Intermediate</button>'
         '<button class="btn btn-ghost" type="button" data-preset="advanced">Advanced</button>'
         '<button class="btn btn-ghost" type="button" data-preset="longboard">Longboard</button></p>'
-        '<p class="pf-help">Wave height here is <strong>swell height at the offshore buoy</strong>, not the size of the wave '
+        '<p class="pf-help">Swell height here is <strong>the height of the swell offshore</strong>, not the size of the wave '
         'face you ride. A 4 ft swell at 15 seconds is typically chest- to head-high at most breaks, so a long period '
         'surfs bigger than the number says. Not sure? Pick a starting point above and change it after your first alerts.</p>'
         '<div class="pf-grid">'
-        '<label class="pf-field"><span>Wave height, from <span class="muted">ft</span></span><input name="height_min" type="number" step="0.5" min="0" max="30" inputmode="decimal"></label>'
+        '<label class="pf-field"><span>Swell height, from <span class="muted">ft</span></span><input name="height_min" type="number" step="0.5" min="0" max="30" inputmode="decimal"></label>'
         '<label class="pf-field"><span>to <span class="muted">ft</span></span><input name="height_max" type="number" step="0.5" min="0" max="30" inputmode="decimal"></label>'
         '<label class="pf-field"><span>Swell period at least <span class="muted">seconds</span></span><input name="period_min" type="number" step="1" min="0" max="25" inputmode="decimal"></label>'
         '</div>'
@@ -834,7 +844,7 @@ def spot_page(spot, payload):
             sec["dir"] or "a second swell", _f(sec["height_ft"]), sec["period_s"],
             "" if sec["in_window"] else ", off-angle"))
     stats = "".join([
-        stat("Size", "%s ft" % _f(c["height_ft"]) if c["height_ft"] is not None else "—", c["words"]["size"]),
+        stat("Swell height", "%s ft" % _f(c["height_ft"]) if c["height_ft"] is not None else "—", c["words"]["size"]),
         stat("Period", "%d s" % c["period_s"] if c["period_s"] is not None else "—", c["words"]["power"]),
         stat("Swell from", c["swell_dir"] or "—", " · ".join(x for x in dir_note if x)),
         stat("Wind", "%d kt %s" % (c["wind_kn"], c["wind_dir"] or "") if c["wind_kn"] is not None else "—", c["words"]["wind"]),
@@ -853,7 +863,8 @@ def spot_page(spot, payload):
            esc(payload["generated"]), esc(payload["generated_label"]),
            esc(buoy_txt), spot["rating"], chip(spot["rating"], spot["band"], spot["label"], "chip-pill"), credit)
     )
-    now_sec = '<section class="sec"><div class="wrap"><h2>Right now</h2><dl class="stats">%s</dl></div></section>' % stats
+    now_sec = ('<section class="sec"><div class="wrap"><h2>Right now</h2><dl class="stats">%s</dl>'
+               '<p class="note">%s</p></div></section>' % (stats, esc(SWELL_NOTE)))
     today = (
         '<section id="today" class="sec"><div class="wrap"><h2>%s, hour by hour</h2>'
         '<p class="sec-lede">%s</p>%s%s</div></section>'
@@ -890,7 +901,7 @@ def spot_page(spot, payload):
     likes = (
         '<section class="sec"><div class="wrap"><h2>What %s likes</h2><ul class="plain likes">'
         '<li><strong>Swell:</strong> from the %s to the %s (%d°–%d°)</li>'
-        '<li><strong>Size:</strong> about %s–%s ft is ideal</li>'
+        '<li><strong>Swell height:</strong> about %s–%s ft is ideal</li>'
         '<li><strong>Period:</strong> at least %d s, with %d s or more best</li>'
         '<li><strong>Tide:</strong> %s–%s ft</li>'
         '<li><strong>Wind:</strong> offshore, or under about %d kt</li></ul></div></section>'

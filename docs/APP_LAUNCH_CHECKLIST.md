@@ -22,10 +22,13 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
 - [x] **Free or paid, and ads or not.** (you) **Decided 2026-12-12: free, no ads, no purchases for the first release.**
       This keeps the forecast data terms off the critical path until monetization is revisited, at which point
       Open-Meteo's commercial terms must be reviewed first.
-- [ ] **Which build approach.** (you, with my recommendation) See "Choosing how to build it" below.
-- [ ] **Keep ntfy for current users?** (you) Recommended: yes. App users get native push, and current ntfy users keep
-      working untouched.
-- [ ] **Individual or business account.** (you) An individual account is fastest and enough to start. See Phase 1.
+- [x] **Which build approach.** (you) **Decided 2026-12-13: Expo (React Native)**, one codebase for both stores,
+      reading `data/latest.json` and the Worker. See "Choosing how to build it" below.
+- [x] **Keep ntfy for current users?** (you) **Decided 2026-12-13: no, move everyone to the app.** ntfy keeps running
+      until the app is live and people have had time to switch, then it is retired. See "Moving current users over"
+      in Phase 3, which exists because of this choice.
+- [x] **Individual or business account.** (you) **Decided 2026-12-13: individual** for both Apple and Google. Apple can
+      upgrade it to an organization later. Google's closed test applies (see Phase 5), so line up 12 testers early.
 - [ ] **Launch region and language.** (you) San Diego County, English, is the obvious first scope.
 
 ## Phase 1: business, legal and accounts
@@ -98,6 +101,23 @@ equally good alternative if you prefer it.
 - [ ] **Protect the backend from abuse.** (me) Keep all secrets in the Worker, never in the app. Add Apple App Attest
       and Google Play Integrity checks to the profile service before launch, and tighten the rate limits.
 - [ ] **Remote "update required" switch** in the Worker, so a broken old version can be told to update. (me)
+
+### Moving current users over (because ntfy is being retired)
+
+Nothing here switches ntfy off. ntfy keeps working until the last step, so no one loses alerts in between.
+
+- [ ] **Bring an existing profile into the app.** (me) A person with a My alerts profile should not start over: let the app
+      import it from the private profile link or a QR code on the My alerts page, keeping their breaks, size, wind, tide,
+      busy times and snooze.
+- [ ] **A "get the app" notice on the website and in the ntfy alerts.** (me, you approve each message) Messages to
+      people's private channels are sent only with your explicit go-ahead.
+- [ ] **Pick a switch-off date** and tell people what it is, at least a few weeks ahead. (you)
+- [ ] **Track who has moved.** (me) Count profiles that have registered a phone and profiles still ntfy-only, without
+      recording anything personal, so you know when it is safe to retire ntfy.
+- [ ] **Your own alerts.** (me) Your digest and break alerts also move to the app, and your private ntfy channel stops
+      being the only route to your phone. This also fixes the iPhone background delivery problem we saw with ntfy.
+- [ ] **Retire ntfy.** (me) After the switch-off date, remove the ntfy sending code and the snooze-confirmation code that
+      posts to ntfy, update the privacy policy, and keep a short "alerts moved to the app" note on the website.
 
 ## Phase 4: compliance and store paperwork
 

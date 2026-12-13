@@ -22,7 +22,9 @@ class FakeKV {
 const makeEnv = () => ({ PROFILES: new FakeKV(), ADMIN_KEY: ADMIN, ALLOWED_ORIGINS: SITE });
 // Outgoing requests (the ntfy confirmation) are caught in env.sent and never leave the test; waitUntil work is finished before
 // the call returns, as Cloudflare does after replying.
-const call = async (env, method, path, { body, headers = {}, now, ip = "203.0.113.9", failNtfy = false } = {}) => {
+// `refuse` is a list of HTTP statuses ntfy answers with, one per attempt, before it starts taking messages; sleeps are not waited
+// for but are recorded in env.slept.
+const call = async (env, method, path, { body, headers = {}, now, ip = "203.0.113.9", failNtfy = false, refuse = [] } = {}) => {
   const pending = [];
   const res = await handle(new Request("https://api.example.test" + path, {
     method, headers: { "CF-Connecting-IP": ip, ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
@@ -30,9 +32,15 @@ const call = async (env, method, path, { body, headers = {}, now, ip = "203.0.11
   }), env, now, {
     fetch: async (url, init) => {
       if (failNtfy) throw new Error("ntfy is down");
+      (env.attempts ||= []).push(url);
+      if (refuse.length) {
+        const status = refuse.shift();
+        return { ok: false, status, json: async () => ({ code: status * 100 + 8, http: status, error: "limit reached" }) };
+      }
       (env.sent ||= []).push({ url, init });
-      return { ok: true };
+      return { ok: true, status: 200 };
     },
+    sleep: async (ms) => { (env.slept ||= []).push(ms); },
     waitUntil: (promise) => pending.push(promise),
   });
   await Promise.all(pending);
@@ -299,15 +307,17 @@ test("Undo ends the snooze at once and sends an 'alerts back on' notification", 
   assert.ok(!JSON.stringify(init).includes(token));
 });
 
-test("Undo with nothing to undo says nothing, however many times it is tapped", async () => {
+test("Undo with nothing to undo changes nothing, and repeats 'back on' at most once a minute", async () => {
   const env = makeEnv();
   const made = await makeProfile(env);
   const token = await snoozeToken(ADMIN, made.topic);
   assert.deepEqual(await json(await undo(env, made, { token })), { ok: true, was_snoozed: false });
-  await tap(env, made, { token });
-  await undo(env, made, { token });
+  assert.equal(env.sent.length, 1);                              // told once that alerts are on
+  assert.equal(env.sent[0].init.headers.Title, "Swell Check alerts are back on");
   assert.deepEqual(await json(await undo(env, made, { token })), { ok: true, was_snoozed: false });
-  assert.equal(env.sent.length, 2);                              // the snooze confirmation and one "back on"
+  assert.equal(env.sent.length, 1);                              // a second tap straight after adds nothing
+  assert.deepEqual(await json(await call(env, "POST", `/api/unsnooze/${made.topic}/${token}`, { now: TEN_AM + 61000 })), { ok: true, was_snoozed: false });
+  assert.equal(env.sent.length, 2);                              // a minute later it may be said again
 });
 
 test("after an Undo the person can snooze again and gets a fresh confirmation", async () => {
@@ -353,4 +363,102 @@ test("snoozes and undos share one hourly allowance", async () => {
   assert.equal((await undo(env, made, { token })).status, 200);
   assert.equal((await tap(env, made, { token })).status, 200);
   assert.equal((await undo(env, made, { token })).status, 429);
+});
+
+test("when ntfy answers 'too many requests', the confirmation is retried until it gets through", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  const res = await tap(env, made, { token, refuse: [429, 429] });
+  assert.equal(res.status, 200);
+  assert.equal(env.attempts.length, 3);
+  assert.equal(env.sent.length, 1);
+  assert.equal(env.sent[0].init.headers.Title, "Swell Check alerts snoozed");
+  assert.deepEqual(env.slept, [2000, 5000]);
+});
+
+test("ntfy refusing every try still leaves the snooze in place, and the next tap sends the message again", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  assert.equal((await tap(env, made, { token, refuse: [429, 429, 429, 429] })).status, 200);
+  assert.equal(env.attempts.length, 4);
+  assert.equal(env.sent, undefined);                             // nothing reached ntfy
+  assert.equal((await adminRow(env, made.topic)).snoozed_until, "2026-12-13T12:00:00.000Z");
+  const again = await json(await tap(env, made, { token }));     // the person taps again, seeing nothing
+  assert.equal(again.already, true);
+  assert.equal(env.sent.length, 1);                              // and now it arrives
+  assert.match(env.sent[0].init.body, /paused until Sun 4:00 AM/);
+});
+
+test("an answer that is not temporary (not 429 or a server error) is not retried", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  await tap(env, made, { token: await snoozeToken(ADMIN, made.topic), refuse: [403] });
+  assert.equal(env.attempts.length, 1);
+});
+
+test("a repeat tap while snoozed repeats the confirmation after a minute, not before", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  await call(env, "POST", `/api/snooze/${made.topic}/${token}`, { now: TEN_AM + 30000 });
+  assert.equal(env.sent.length, 1);
+  const later = await call(env, "POST", `/api/snooze/${made.topic}/${token}`, { now: TEN_AM + 61000 });
+  assert.equal((await json(later)).already, true);
+  assert.equal(env.sent.length, 2);
+  assert.ok(env.sent[1].init.headers.Actions.startsWith("http, Undo, "));      // the repeat still has the Undo button
+  assert.ok(env.sent[1].init.body.includes("paused until Sun 4:00 AM"));
+});
+
+test("an Undo that ntfy refused is repeated on the next Undo tap", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  await undo(env, made, { token, refuse: [429, 429, 429, 429] });
+  assert.equal(env.sent.length, 1);                              // only the snooze confirmation arrived
+  assert.equal(await env.PROFILES.get("z:" + made.topic), null); // but the alerts are back on
+  await undo(env, made, { token });
+  assert.equal(env.sent.length, 2);
+  assert.equal(env.sent[1].init.headers.Title, "Swell Check alerts are back on");
+});
+
+test("snooze, undo, snooze again inside a minute: each real change sends its own message", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  await tap(env, made, { token });
+  await undo(env, made, { token });
+  await tap(env, made, { token });
+  assert.deepEqual(env.sent.map((m) => m.init.headers.Title), ["Swell Check alerts snoozed", "Swell Check alerts are back on", "Swell Check alerts snoozed"]);
+});
+
+test("a refused storage write for the hourly counter does not break the tap", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  const put = env.PROFILES.put.bind(env.PROFILES);
+  env.PROFILES.put = async (key, ...rest) => {
+    if (key.startsWith("rl:")) throw new Error("KV PUT failed: 429 Too Many Requests");
+    return put(key, ...rest);
+  };
+  const res = await tap(env, made, { token });
+  assert.equal(res.status, 200);
+  assert.equal((await adminRow(env, made.topic)).snoozed_until, "2026-12-13T12:00:00.000Z");
+  assert.equal(env.sent.length, 1);
+});
+
+test("the retry log line names the status and ntfy's error number, never the topic or token", async () => {
+  const env = makeEnv();
+  const made = await makeProfile(env);
+  const token = await snoozeToken(ADMIN, made.topic);
+  const lines = [];
+  const original = console.log;
+  console.log = (...args) => lines.push(args.join(" "));
+  try { await tap(env, made, { token, refuse: [429] }); } finally { console.log = original; }
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /HTTP 429 \(ntfy code 42908\), try 1/);
+  assert.ok(!lines[0].includes(made.topic) && !lines[0].includes(token));
 });

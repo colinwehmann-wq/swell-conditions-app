@@ -10,7 +10,8 @@
 //   PUT    /api/profile/:id             -> { id, topic, profile }     (replaces the profile)
 //   DELETE /api/profile/:id             -> 204
 //   DELETE /api/profile/:id/snooze      -> 204                        (resume alerts early)
-//   POST   /api/snooze/:topic/:token    -> { ok, until }              (the alert's snooze button; token from snooze.js)
+//   POST   /api/snooze/:topic/:token    -> { ok, until }              (the alert's snooze button; token from snooze.js; also
+//                                                                      sends a "snoozed" notification to the person's channel)
 //   GET    /api/admin/profiles?cursor=  -> { profiles: [...], cursor }  (Bearer ADMIN_KEY: the alert job)
 //
 // Bindings: PROFILES (KV), ADMIN_KEY (secret), ALLOWED_ORIGINS (comma-separated, set in wrangler.toml),
@@ -22,7 +23,7 @@
 
 import { dispatch, dispatchSite, lastDispatch, SITE_META_KEY } from "./dispatch.js";
 import { cleanFeedback, KEEP_SECONDS, PREFIX as FEEDBACK_PREFIX } from "./feedback.js";
-import { KEY as SNOOZE_KEY, snoozedUntil, snoozeToken, snoozeUntil, TOPIC_RE } from "./snooze.js";
+import { confirmSnooze, KEY as SNOOZE_KEY, snoozedUntil, snoozeToken, snoozeUntil, TOPIC_RE } from "./snooze.js";
 import { clean } from "./validate.js";
 
 const MAX_BODY_BYTES = 8192;
@@ -152,7 +153,9 @@ async function adminList(request, env, url) {
   return reply(request, env, 200, { profiles, cursor: page.list_complete ? null : page.cursor });
 }
 
-export async function handle(request, env, now = Date.now()) {
+// `deps` is for tests and for Cloudflare: fetch (outgoing requests) and waitUntil (finish work after replying).
+export async function handle(request, env, now = Date.now(), deps = {}) {
+  deps = { fetch: deps.fetch || fetch, waitUntil: deps.waitUntil || ((promise) => promise) };
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "");
   const method = request.method;
@@ -251,8 +254,14 @@ export async function handle(request, env, now = Date.now()) {
     if (await overLimit(request, env, now, "snooze", Number(env.SNOOZE_LIMIT_PER_HOUR) || 20)) {
       return reply(request, env, 429, { error: "Too many snoozes. Try again later." }, { "Retry-After": "3600" });
     }
-    const until = snoozeUntil(now).toISOString();
-    await env.PROFILES.put(SNOOZE_KEY(topic), until, { expiration: Math.ceil(Date.parse(until) / 1000) });
+    // Already snoozed (a second tap): leave it alone and say nothing more, so a few taps are not a few notifications.
+    const current = await snoozedUntil(env, topic, now);
+    if (current) return reply(request, env, 200, { ok: true, until: current, already: true });
+    const end = snoozeUntil(now);
+    const until = end.toISOString();
+    await env.PROFILES.put(SNOOZE_KEY(topic), until, { expiration: Math.ceil(end.getTime() / 1000) });
+    // The confirmation goes out after the reply, so the ntfy app is not kept waiting on it.
+    deps.waitUntil(confirmSnooze(env, topic, end, deps.fetch));
     return reply(request, env, 200, { ok: true, until });
   }
 
@@ -260,8 +269,8 @@ export async function handle(request, env, now = Date.now()) {
 }
 
 export default {
-  fetch(request, env) {
-    return handle(request, env);
+  fetch(request, env, ctx) {
+    return handle(request, env, Date.now(), { waitUntil: (promise) => ctx.waitUntil(promise) });
   },
   // Runs on the cron trigger in wrangler.toml: wake the alert job on GitHub (see dispatch.js).
   scheduled(event, env, ctx) {

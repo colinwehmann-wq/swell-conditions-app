@@ -19,8 +19,9 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
 
 ## Phase 0: decisions to make first
 
-- [ ] **Free or paid, and ads or not.** (you) This drives everything in Phase 1 and the forecast data terms. A free app
-      with no ads and no purchases is the simplest first release.
+- [x] **Free or paid, and ads or not.** (you) **Decided 2026-12-12: free, no ads, no purchases for the first release.**
+      This keeps the forecast data terms off the critical path until monetization is revisited, at which point
+      Open-Meteo's commercial terms must be reviewed first.
 - [ ] **Which build approach.** (you, with my recommendation) See "Choosing how to build it" below.
 - [ ] **Keep ntfy for current users?** (you) Recommended: yes. App users get native push, and current ntfy users keep
       working untouched.

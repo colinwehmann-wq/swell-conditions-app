@@ -4,6 +4,26 @@ Generated from `config.py` (scoring version 4) plus web research done on 2026-12
 
 **About the web research:** it comes from forecast and guide sites (Surf-forecast, Surfnerd, Wannasurf, Surfline's travel guides, Wikipedia, San Diego tourism and news pages), read through search summaries; I did not open every page. Several of those pages are crowd-sourced or auto-generated, user ratings are small samples, and the sources often disagree, especially on tide. Treat it as a second opinion to weigh against your own sessions, not as the answer. Descriptions are my paraphrase.
 
+## Changes made (2026-12-12)
+
+I acted as the reviewer: where the sources agreed, or where our setting looked clearly off, I changed it. Where they conflicted and it was one of your own breaks, I left it alone and listed it as a question. The per-break "Against our settings" lines below describe the settings *before* these changes; the tables show the current ones. All 28 on-site descriptions were rewritten from the research, and the 12-year benchmarks were rebuilt (11 breaks' rating scales changed; the other 17 are identical).
+
+| Break | Change | Why |
+|---|---|---|
+| Blacks | usable size up to 15 ft (was 9), ideal 3.5 to 8 ft | sources put it at roughly 1 to 15 ft; the canyon adds size |
+| Bird Rock | usable size up to 12 ft (was 9); ideal tide 0.5 to 3 ft (was 1.5 to 4) | reported to hold to about 12 ft; wants low to mid tide |
+| Windansea | swell window 180°–275° (was 180°–260°); ideal tide 1.5 to 4.5 ft (was 2 to 5), usable 0.5 to 6 | west is a secondary swell; works at most tides, best mid |
+| La Jolla Shores | swell window 170°–270° (was 170°–250°) | judgment call: it faces west-southwest and the one forecast source says west swell works |
+| Tijuana Sloughs | swell window 180°–280° (was 180°–250°) | big northwest swells make it heavy |
+| Coronado | ideal tide 1 to 4 ft (was 0.5 to 3.5), usable up to 5 | main source says best around rising high tide |
+| Pacific Beach | ideal tide 1 to 4 ft (was 0.5 to 3.5), usable up to 5 | most sources say mid to high |
+| Torrey Pines | ideal tide 1 to 4 ft (was 0.5 to 3.5), usable up to 5 | sources say mid to high |
+| Sunset Cliffs | ideal tide 1 to 3.5 ft (was 1.5 to 4.5), usable from 0 | sources say low to mid; high tide makes access hard |
+| Cardiff Reef | ideal tide 1.5 to 4.5 ft (was 2 to 4.5), usable from 0.5 | works across most tides |
+| Del Mar | ideal tide 0.5 to 4 ft (was 0.5 to 3.5) | all tides work, rising is better |
+
+**Left alone, pending your answers:** your own breaks Swami's (tide 2.5 to 5 ft vs sources saying low-to-mid or any), Grandview (swell window starts at 195°, so a pure south swell is outside it) and Oceanside Harbor (low tide ideal vs one source saying high). Buccaneer Beach has almost no surf-specific information, so its description now says so.
+
 ## Same for every break (unless noted)
 
 | Setting | Value | What it does |

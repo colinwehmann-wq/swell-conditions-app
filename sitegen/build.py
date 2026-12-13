@@ -10,7 +10,7 @@ import os
 import shutil
 
 import config
-from sources import boards, evaluate, words
+from sources import boards, evaluate, surf, words
 from sources.timeutil import clock, hour_label
 
 from . import render, tide_chart
@@ -49,6 +49,7 @@ def _conditions(cond, tide_state, cfg):
     h, p, sd, wk, wd, tf = cond
     return {
         "height_ft": _r(h),
+        "surf_ft": list(surf.surf_range(h)) if h is not None else None,
         "period_s": _r(p, 0),
         "swell_dir_deg": _r(sd, 0),
         "swell_dir": words.compass(sd) if sd is not None else None,
@@ -103,6 +104,7 @@ def _timeline(rows, cfg):
             **_band(score),
             "gates_ok": r["gates_ok"],
             "height_ft": _r(h),
+            "surf_ft": list(surf.surf_range(h)) if h is not None else None,
             "period_s": _r(p, 0),
             "wind_kn": _r(wk, 0),
             "tide_ft": _r(tf),
@@ -127,6 +129,7 @@ def _outlook(days, cfg):
             "confidence": _confidence(d["lead_days"]),
             **_band(d["rating_score"]),
             "height_range_ft": [_r(lo), _r(hi)],
+            "surf_range_ft": list(surf.span_range(lo, hi)) if lo is not None and hi is not None else None,
             "peak": _iso(best["time"]),
             "peak_conditions": _conditions(best["cond"], best.get("tide_state"), cfg),
             "window": _window(d["window"]),
@@ -277,8 +280,8 @@ def _peaks(items):
                 "weekday": d["date"].strftime("%A"),
                 "score": _r(d["rating_score"], 1),
                 **_band(d["rating_score"]),
-                "sub": "%s, %s. About %s–%s ft." % (_cap(words.size_words(h)), words.power_words(p),
-                                                    _r(lo), _r(hi)),
+                "sub": "%s, %s. Surf about %s." % (_cap(words.size_words(h)), words.power_words(p),
+                                                   surf.span_text(lo, hi)),
             }))
     # Keep each day's best few. The headline only ever needs the best peak still ahead on the
     # earliest good day, and carrying every break's every day would bloat the page for nothing.

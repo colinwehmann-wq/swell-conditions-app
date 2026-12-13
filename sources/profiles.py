@@ -20,7 +20,7 @@ once the clock reaches `lead_min` minutes before the peak, if the window still h
 """
 import datetime
 
-from . import evaluate, words
+from . import evaluate, surf, words
 from .timeutil import clock, hour_label
 
 DEFAULT_PREFS = {
@@ -213,7 +213,8 @@ def message(name, window, cfg, now, site_url=""):
     lines = [
         "Your ideal conditions: %s." % when_phrase(window, now),
         "",
-        "Waves: %s, %s (%.1f ft swell at %d s)" % (words.size_words(h), words.power_words(p), h, round(p)),
+        "Waves: %s, %s (surf about %s; %.1f ft swell at %d s)" % (
+            words.size_words(h), words.power_words(p), surf.range_text(h), h, round(p)),
         "Wind: %s" % words.wind_words(wk, wd, cfg),
         "Tide: %s" % words.tide_words(tide, peak.get("tide_state")),
         "",
@@ -242,8 +243,8 @@ def digest(items, now, site_url=""):
         rating = words.rating(peak["score"])
         wind = "%d kt %s" % (round(wk), words.compass(wd)) if wk is not None else "wind unknown"
         lines.append("%d. %s: %s" % (i, cfg["name"], when_phrase(window, now)))
-        lines.append("   %.1f ft swell at %d s, %s, %s ft tide, %s %.1f/10" % (
-            h, round(p), wind, "%.1f" % tide if tide is not None else "?", words.rating_label(rating), rating))
+        lines.append("   surf about %s (%.1f ft swell at %d s), %s, %s ft tide, %s %.1f/10" % (
+            surf.range_text(h), h, round(p), wind, "%.1f" % tide if tide is not None else "?", words.rating_label(rating), rating))
     if len(items) > MAX_LISTED:
         lines.append("+%d more" % (len(items) - MAX_LISTED))
     if site_url:

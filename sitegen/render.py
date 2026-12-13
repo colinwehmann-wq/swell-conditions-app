@@ -10,7 +10,7 @@ import json
 import re
 from urllib.parse import urlparse
 
-from sources import words
+from sources import surf, words
 
 from . import media, tide_chart
 
@@ -19,12 +19,14 @@ _ICO = {"green": "✓", "yellow": "!", "orange": "▼", "red": "✕"}
 
 # What the height on the site means. Every height shown (tiles, tables, week grid, alerts) is swell height from the
 # buoy, or the forecast model when the buoy has no fresh reading, never the face of the breaking wave.
-SWELL_NOTE = ("Swell height is measured offshore, not the face of the wave you ride. "
-              "Words like \u201cchest-high\u201d are a rule of thumb for what that swell usually looks like.")
-SWELL_EXPLAINER = ("The height you see is swell height: how tall the swell is offshore, from the NOAA buoy, or from the forecast "
-                   "model when the buoy has no fresh reading. It is not the size of the wave you ride. The same swell looks bigger at the "
-                   "beach when its period is long, and smaller at a break that is sheltered, so words like \u201cchest-high\u201d are a "
-                   "rule of thumb, not a promise.")
+SWELL_NOTE = ("Swell height is measured offshore, not the face of the wave you ride. Surf is our estimate of how big the waves "
+              "will look at the beach, a rough guide that runs about a foot either way. A given break can run bigger or smaller.")
+SWELL_EXPLAINER = ("Swell height is how tall the swell is offshore, from the NOAA buoy, or from the forecast model when the buoy has "
+                   "no fresh reading. It is not the size of the wave you ride, which is bigger once the swell hits the shallows. "
+                   "Surf is our estimate of that: swell height times about 1.2, shown as a range. We checked it against three years "
+                   "of the National Weather Service\u2019s San Diego surf forecasts, and it is usually within about a foot. It is one "
+                   "county-wide guess, so a sheltered break can run smaller and a reef or point bigger. Words like "
+                   "\u201cchest-high\u201d come from the surf estimate, and they are a rule of thumb, not a promise.")
 
 _BOARD_BLURBS = [
     ("Longboard", "Small or mushy waves. Paddle power and glide do the work."),
@@ -77,6 +79,11 @@ def _f(x):
     return s[:-2] if s.endswith(".0") else s
 
 
+def _surf_text(r):
+    """'4–6 ft' from a [low, high] surf range in whole feet, or a dash."""
+    return "%d–%d ft" % tuple(r) if r else "—"
+
+
 def _range(lo, hi):
     if lo is None or hi is None:
         return "—"
@@ -92,12 +99,12 @@ def chip(rating, band, label, size=""):
 def cond_line(c):
     parts = []
     if c.get("height_ft") is not None:
-        size = "%s ft" % _f(c["height_ft"])
+        swell = "%s ft swell" % _f(c["height_ft"])
         if c.get("period_s") is not None:
-            size += " at %d s" % c["period_s"]
+            swell += " at %d s" % c["period_s"]
         if c.get("swell_dir"):
-            size += " from the %s" % c["swell_dir"]
-        parts.append(size)
+            swell += " from the %s" % c["swell_dir"]
+        parts.append("surf %s (%s)" % (_surf_text(c.get("surf_ft")), swell))
     if c.get("wind_kn") is not None:
         wind = "%d kt %s" % (c["wind_kn"], c.get("wind_dir") or "")
         parts.append(wind.strip() + (" (glassy)" if c["wind_kn"] < 4 else ""))
@@ -342,16 +349,16 @@ def _matrix(payload, spots=None):
             if not e:
                 cells.append('<td class="cell-empty"><span class="muted">—</span></td>')
                 continue
-            rng = _range(*e["height_range_ft"])
+            rng = _surf_text(e.get("surf_range_ft"))
             board = (e.get("board") or {}).get("label", "")
             tip = "|".join([
                 "%s · %s %s" % (s["name"], e["weekday"], e["day"]),
                 "%.1f / 10 — %s" % (e["rating"], e["label"]),
-                "%s swell · peak ~%s" % (rng, _clock(e["peak"])),
+                "Surf about %s · peak ~%s" % (rng, _clock(e["peak"])),
                 "Bring: %s" % board if board else "",
                 "%s confidence" % e["confidence"].capitalize(),
             ])
-            aria = "%s, %s %s: %s, %.1f out of 10, %s swell." % (s["name"], e["weekday"], e["day"], e["label"], e["rating"], rng)
+            aria = "%s, %s %s: %s, %.1f out of 10, surf about %s." % (s["name"], e["weekday"], e["day"], e["label"], e["rating"], rng)
             cells.append(
                 '<td><a class="cell" href="spots/%s/#week" data-tip="%s" aria-label="%s">%s'
                 '<span class="cell-size">%s</span></a></td>'
@@ -359,7 +366,7 @@ def _matrix(payload, spots=None):
         rows.append('<tr><th scope="row"><a href="spots/%s/">%s</a></th>%s</tr>' % (esc(s["slug"]), esc(s["name"]), "".join(cells)))
     return (
         '<div class="matrix-wrap"><table class="matrix"><caption class="sr">Best rating by spot and day, '
-        'with the expected swell height range</caption><thead><tr><th scope="col"><span class="sr">Spot</span></th>%s</tr></thead>'
+        'with the expected surf height range</caption><thead><tr><th scope="col"><span class="sr">Spot</span></th>%s</tr></thead>'
         '<tbody>%s</tbody></table></div>' % (head, "".join(rows))
     )
 
@@ -422,21 +429,23 @@ def timeline_chart(spot, now_iso):
         is_now = t <= now < t + datetime.timedelta(hours=1)
         pct = max(6.0, min(100.0, r["rating"] * 10.0))
         size = "%s ft" % _f(r["height_ft"]) if r["height_ft"] is not None else "—"
+        surf = _surf_text(r.get("surf_ft"))
         wind = "%d kt" % r["wind_kn"] if r["wind_kn"] is not None else "—"
         per = "%d s" % r["period_s"] if r["period_s"] is not None else "—"
         tide = "%s ft" % _f(r["tide_ft"]) if r["tide_ft"] is not None else "—"
         tip = "|".join(["%s%s" % (_hour(r["time"]), " · now" if is_now else ""),
                         "%.1f / 10 — %s" % (r["rating"], r["label"]),
-                        "%s swell at %s" % (size, per), "Wind %s" % wind, "Tide %s" % tide])
-        aria = "%s: %s, %.1f out of 10, %s swell at %s, wind %s." % (_hour(r["time"]), r["label"], r["rating"], size, per, wind)
+                        "Surf about %s" % surf, "%s swell at %s" % (size, per), "Wind %s" % wind, "Tide %s" % tide])
+        aria = "%s: %s, %.1f out of 10, surf about %s from a %s swell at %s, wind %s." % (
+            _hour(r["time"]), r["label"], r["rating"], surf, size, per, wind)
         val = '<span class="val">%.1f</span>' % r["rating"] if i == peak_i else ""
         cols.append(
             '<div class="col%s" tabindex="0" role="img" data-tip="%s" aria-label="%s">'
             '<div class="slot"><div class="bar b-%s" style="height:%.0f%%">%s</div></div>'
             '<div class="xl">%s</div></div>'
             % (" is-now" if is_now else "", esc(tip), esc(aria), _CLS[r["band"]], pct, val, esc(_short_hour(r["time"]))))
-        trs.append("<tr><th scope=\"row\">%s</th><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"
-                   % (esc(_hour(r["time"])), "%.1f (%s)" % (r["rating"], esc(r["label"])), esc(size), esc(per), esc(wind), esc(tide)))
+        trs.append("<tr><th scope=\"row\">%s</th><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"
+                   % (esc(_hour(r["time"])), "%.1f (%s)" % (r["rating"], esc(r["label"])), esc(surf), esc(size), esc(per), esc(wind), esc(tide)))
     grid = "".join('<i class="grid" style="--y:%s"></i>' % y for y in ("0", "0.5", "1"))
     yaxis = "".join('<span style="--y:%s">%s</span>' % (y, lab) for y, lab in (("0", "10"), ("0.5", "5"), ("1", "0")))
     return (
@@ -445,7 +454,7 @@ def timeline_chart(spot, now_iso):
         '<figcaption class="muted">Rating (1–10) for each daylight hour. Hover or focus a bar for the details.</figcaption>'
         '</figure>'
         '<details class="tv"><summary>View as a table</summary><div class="tbl-wrap"><table class="tbl">'
-        '<thead><tr><th scope="col">Hour</th><th scope="col">Rating</th><th scope="col">Swell height</th>'
+        '<thead><tr><th scope="col">Hour</th><th scope="col">Rating</th><th scope="col">Surf (est.)</th><th scope="col">Swell height</th>'
         '<th scope="col">Period</th><th scope="col">Wind</th><th scope="col">Tide</th></tr></thead>'
         '<tbody>%s</tbody></table></div></details>' % (yaxis, grid, "".join(cols), "".join(trs))
     )
@@ -735,8 +744,8 @@ def profile_page(payload):
         '<button class="btn btn-ghost" type="button" data-preset="advanced">Advanced</button>'
         '<button class="btn btn-ghost" type="button" data-preset="longboard">Longboard</button></p>'
         '<p class="pf-help">Swell height here is <strong>the height of the swell offshore</strong>, not the size of the wave '
-        'face you ride. A 4 ft swell at 15 seconds is typically chest- to head-high at most breaks, so a long period '
-        'surfs bigger than the number says. Not sure? Pick a starting point above and change it after your first alerts.</p>'
+        'face you ride. As a guide, a 3 ft swell surfs about %s, a 4 ft swell about %s and a 6 ft swell about %s. '
+        'Not sure? Pick a starting point above and change it after your first alerts.</p>'
         '<div class="pf-grid">'
         '<label class="pf-field"><span>Swell height, from <span class="muted">ft</span></span><input name="height_min" type="number" step="0.5" min="0" max="30" inputmode="decimal"></label>'
         '<label class="pf-field"><span>to <span class="muted">ft</span></span><input name="height_max" type="number" step="0.5" min="0" max="30" inputmode="decimal"></label>'
@@ -792,8 +801,8 @@ def profile_page(payload):
         '<div class="subs"><input class="pf-link" data-pf-link type="text" readonly aria-label="Your private link">'
         '<button class="btn" type="button" data-pf-copy-link>Copy link</button></div>'
         '</div></div></section>'
-        % (esc(payload.get("profiles_api", "")), picks, _dir_options(), _dir_options(), _hour_options(22), _hour_options(4),
-           _IOS, _ANDROID)
+        % (esc(payload.get("profiles_api", "")), picks, surf.range_text(3), surf.range_text(4), surf.range_text(6),
+           _dir_options(), _dir_options(), _hour_options(22), _hour_options(4), _IOS, _ANDROID)
     )
     return _shell("My alerts — Swell Check",
                   "Choose your breaks and ideal conditions and get a surf alert about an hour before they line up.",
@@ -843,13 +852,15 @@ def spot_page(spot, payload):
         dir_note.append("plus %s %s ft at %d s%s" % (
             sec["dir"] or "a second swell", _f(sec["height_ft"]), sec["period_s"],
             "" if sec["in_window"] else ", off-angle"))
-    stats = "".join([
-        stat("Swell height", "%s ft" % _f(c["height_ft"]) if c["height_ft"] is not None else "—", c["words"]["size"]),
+    tiles = ([
+        stat("Surf (est.)", _surf_text(c.get("surf_ft")), c["words"]["size"]),
+        stat("Swell height", "%s ft" % _f(c["height_ft"]) if c["height_ft"] is not None else "—", "measured offshore"),
         stat("Period", "%d s" % c["period_s"] if c["period_s"] is not None else "—", c["words"]["power"]),
         stat("Swell from", c["swell_dir"] or "—", " · ".join(x for x in dir_note if x)),
         stat("Wind", "%d kt %s" % (c["wind_kn"], c["wind_dir"] or "") if c["wind_kn"] is not None else "—", c["words"]["wind"]),
         stat("Tide", "%s ft" % _f(c["tide_ft"]) if c["tide_ft"] is not None else "—", c["words"]["tide"]),
     ] + _water_stat(spot, stat))
+    stats = "".join(tiles)
     buoy = spot.get("buoy")
     buoy_txt = ("Live reading from NOAA buoy %s, %d min old%s." % (buoy["id"], buoy["age_minutes"], " (stale — showing the model)" if buoy["stale"] else "")
                 if buoy else "No buoy reading right now — showing the forecast model.")
@@ -863,8 +874,8 @@ def spot_page(spot, payload):
            esc(payload["generated"]), esc(payload["generated_label"]),
            esc(buoy_txt), spot["rating"], chip(spot["rating"], spot["band"], spot["label"], "chip-pill"), credit)
     )
-    now_sec = ('<section class="sec"><div class="wrap"><h2>Right now</h2><dl class="stats">%s</dl>'
-               '<p class="note">%s</p></div></section>' % (stats, esc(SWELL_NOTE)))
+    now_sec = ('<section class="sec"><div class="wrap"><h2>Right now</h2><dl class="stats" style="--cols:%d">%s</dl>'
+               '<p class="note">%s</p></div></section>' % (len(tiles), stats, esc(SWELL_NOTE)))
     today = (
         '<section id="today" class="sec"><div class="wrap"><h2>%s, hour by hour</h2>'
         '<p class="sec-lede">%s</p>%s%s</div></section>'
@@ -880,10 +891,10 @@ def spot_page(spot, payload):
         items.append(
             '<li class="wk"><div class="wk-day"><strong>%s</strong> %s<small>%s</small></div>'
             '<div class="wk-rate">%s</div>'
-            '<div class="wk-body"><p>%s · peaks around %s · %s</p>%s</div>'
+            '<div class="wk-body"><p>Surf about %s · peaks around %s · %s</p>%s</div>'
             '<div class="wk-conf muted">%s confidence</div></li>'
             % (esc(d["weekday"]), esc(d["day"]), esc(lead), chip(d["rating"], d["band"], d["label"], "chip-sm"),
-               esc(_range(*d["height_range_ft"])), esc(_clock(d["peak"])), esc(win),
+               esc(_surf_text(d.get("surf_range_ft"))), esc(_clock(d["peak"])), esc(win),
                '<p class="board"><span class="tag">Bring</span> %s</p>' % esc(peak_board) if peak_board else "",
                esc(d["confidence"].capitalize())))
     week = (

@@ -2,7 +2,7 @@
 
 Pure functions only: numbers in, human wording out. No I/O.
 """
-from . import evaluate
+from . import evaluate, surf
 
 _COMPASS_16 = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
                "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
@@ -67,7 +67,10 @@ def wetsuit(temp_f):
             return {"label": label, "hint": hint}
 
 
-def size_words(ft):
+def size_words(swell_ft):
+    """Surfer's words for how big it will look, from the swell height. The swell is turned into an estimated surf
+    height first (sources/surf.py), so these words and the "Surf" figure beside them agree."""
+    ft = surf.estimate(swell_ft)
     if ft is None:
         return "size unknown"
     if ft < 1.5:

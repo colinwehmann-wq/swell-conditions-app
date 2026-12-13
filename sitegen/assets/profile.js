@@ -182,6 +182,21 @@
   }
 
   /* "swell-ab12..." -> the links a person needs to subscribe. */
+  // "Sun 4:00 AM" for a snooze that ends at `until` (an ISO time), or '' when there is none or it is over.
+  function snoozeLabel(until, now) {
+    var end = until ? Date.parse(until) : NaN;
+    if (isNaN(end) || end <= now) return '';
+    try {
+      // Built from the parts so every browser says "Sun 4:00 AM" and none adds a comma of its own.
+      var got = {};
+      new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'America/Los_Angeles' })
+        .formatToParts(new Date(end)).forEach(function (p) { got[p.type] = p.value; });
+      return got.weekday + ' ' + got.hour + ':' + got.minute + ' ' + String(got.dayPeriod).toUpperCase();
+    } catch (e) {
+      return new Date(end).toISOString();
+    }
+  }
+
   function subscribeLinks(topic, host) {
     host = host || 'ntfy.sh';
     return { app: 'ntfy://' + host + '/' + topic, web: 'https://' + host + '/' + topic };
@@ -193,7 +208,7 @@
   var api = {
     DIRECTIONS: DIRECTIONS, DEFAULTS: DEFAULTS, buildProfile: buildProfile, valuesFromProfile: valuesFromProfile,
     subscribeLinks: subscribeLinks, validId: validId, nearestDirection: nearestDirection,
-    PRESETS: PRESETS, applyPreset: applyPreset, hourLabel: hourLabel, busyKept: busyKept, DAY_NAMES: DAY_NAMES, MAX_BUSY: MAX_BUSY, NEW_BUSY: NEW_BUSY
+    PRESETS: PRESETS, applyPreset: applyPreset, hourLabel: hourLabel, busyKept: busyKept, snoozeLabel: snoozeLabel, DAY_NAMES: DAY_NAMES, MAX_BUSY: MAX_BUSY, NEW_BUSY: NEW_BUSY
   };
 
   // ----------------------------------------------------------------------------- the page
@@ -373,12 +388,33 @@
     deleteBtn.hidden = false;
   }
 
+  // The "snooze until tomorrow" button on an alert mutes the profile until 4 AM Pacific. Say so, and let the owner undo it.
+  var snoozeEl = rootEl.querySelector('[data-pf-snooze]');
+  function showSnooze(until) {
+    var label = snoozeLabel(until, Date.now());
+    snoozeEl.hidden = !label;
+    if (label) snoozeEl.querySelector('[data-pf-snooze-until]').textContent = label;
+  }
+  snoozeEl.querySelector('[data-pf-resume]').addEventListener('click', function (e) {
+    var btn = e.currentTarget;
+    btn.disabled = true;
+    call('DELETE', '/api/profile/' + id + '/snooze').then(function (r) {
+      btn.disabled = false;
+      if (r.status === 204) { showSnooze(null); say('Alerts resumed.'); }
+      else say('Couldn\'t resume your alerts. Try again in a moment.');
+    }, function () { btn.disabled = false; say('Couldn\'t reach the profile service.'); });
+  });
+
+  var snoozeKey = null;                  // this profile's snooze token, for the test alert's button
+
   function adopt(data) {
     id = data.id;
     topic = data.topic;
+    snoozeKey = data.snooze || null;
     store(id);
     if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
     showSaved();
+    showSnooze(data.snoozed_until);
   }
 
   function load(existing) {
@@ -456,7 +492,13 @@
   var testBtn = savedEl.querySelector('[data-pf-test]');
   testBtn.addEventListener('click', function () {
     testBtn.disabled = true;
-    fetch('https://ntfy.sh/' + topic, { method: 'POST', body: 'If you can read this, your Swell Check alerts will reach you.', headers: { Title: 'Swell Check test' } })
+    var headers = { Title: 'Swell Check test' };
+    var body = 'If you can read this, your Swell Check alerts will reach you.';
+    if (snoozeKey && API) {
+      headers.Actions = 'http, Snooze until tomorrow, ' + API + '/api/snooze/' + topic + '/' + snoozeKey + ', method=POST, clear=true';
+      body += ' Every real alert has a Snooze until tomorrow button. Tap it here to try it: it will pause your alerts until 4 AM Pacific, and you can resume from this page.';
+    }
+    fetch('https://ntfy.sh/' + topic, { method: 'POST', body: body, headers: headers })
       .then(function () { say('Sent. It should arrive in the ntfy app within a few seconds.'); },
             function () { say('Couldn\'t send the test. Check your connection.'); })
       .then(function () { testBtn.disabled = false; });

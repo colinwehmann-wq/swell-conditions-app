@@ -131,6 +131,11 @@ still good when your busy time ends get an alert then. It is optional and stored
 so a profile saved before it existed is untouched. The service must be deployed (`npx wrangler deploy` in `worker/`) before the
 page that offers it goes live, or saved busy times would be dropped; the page warns if that happens.
 
+**Snooze.** Every alert a profile gets has a "Snooze until tomorrow" button (an ntfy action). Tapping it mutes that person's
+alerts until 4 AM Pacific, using a link whose token can do nothing else. The My alerts page shows when a snooze ends and has a
+"Resume alerts" button. The service must be deployed before the alert job starts sending the button, because the job reads each
+person's snooze token from it. Your own digest and break alerts (the owner's private topic) do not have the button.
+
 - [`worker/`](worker/README.md): the profile service, a small Cloudflare Worker with KV storage, free at this scale.
 - [`sources/profiles.py`](sources/profiles.py): which hours match a profile, when to tell them, what to say (pure, tested).
 - [`tools/profile_alerts.py`](tools/profile_alerts.py) and [`profile-alerts.yml`](.github/workflows/profile-alerts.yml):

@@ -378,6 +378,9 @@ a.hero-fig:hover .fig-name { text-decoration: underline; }
 .pf-actions .btn[hidden] { display: none; }          /* .btn sets display, which would otherwise show a hidden Delete button before any profile exists */
 .pf-status { font-size: 0.9rem; }
 .pf-saved { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--hair); }
+.pf-snooze { margin: 0 0 20px; padding: 12px 16px; border: 1px solid var(--hair); border-radius: 8px; background: var(--surface); }
+.pf-snooze[hidden] { display: none; }
+.pf-snooze .btn { margin-left: 8px; }
 .pf-saved .subs { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
 .pf-link { flex: 1; min-width: 0; }
 .how-small { padding-left: 20px; display: grid; gap: 14px; }

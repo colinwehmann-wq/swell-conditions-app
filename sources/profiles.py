@@ -66,6 +66,22 @@ def is_busy(when, blocks):
     return False
 
 
+def is_snoozed(person, now):
+    """True while the person's "snooze until tomorrow" button is in force. The profile service sends the end of the
+    snooze as an ISO time in `snoozed_until` (null or missing when there is none). Anything unreadable counts as not
+    snoozed, so a bad value can never silence someone for good."""
+    until = person.get("snoozed_until")
+    if not until:
+        return False
+    try:
+        end = datetime.datetime.fromisoformat(str(until).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if end.tzinfo is None:
+        return False
+    return now < end
+
+
 def check_hour(cond, prefs, cfg):
     """The preferences this hour fails, as short names; empty means every one is met.
 

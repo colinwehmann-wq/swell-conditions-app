@@ -9,6 +9,8 @@
 //   GET    /api/profile/:id             -> { id, topic, profile }
 //   PUT    /api/profile/:id             -> { id, topic, profile }     (replaces the profile)
 //   DELETE /api/profile/:id             -> 204
+//   DELETE /api/profile/:id/snooze      -> 204                        (resume alerts early)
+//   POST   /api/snooze/:topic/:token    -> { ok, until }              (the alert's snooze button; token from snooze.js)
 //   GET    /api/admin/profiles?cursor=  -> { profiles: [...], cursor }  (Bearer ADMIN_KEY: the alert job)
 //
 // Bindings: PROFILES (KV), ADMIN_KEY (secret), ALLOWED_ORIGINS (comma-separated, set in wrangler.toml),
@@ -20,6 +22,7 @@
 
 import { dispatch, dispatchSite, lastDispatch, SITE_META_KEY } from "./dispatch.js";
 import { cleanFeedback, KEEP_SECONDS, PREFIX as FEEDBACK_PREFIX } from "./feedback.js";
+import { KEY as SNOOZE_KEY, snoozedUntil, snoozeToken, snoozeUntil, TOPIC_RE } from "./snooze.js";
 import { clean } from "./validate.js";
 
 const MAX_BODY_BYTES = 8192;
@@ -91,9 +94,11 @@ async function overLimit(request, env, now, kind, limit) {
 
 const tooManyCreates = (request, env, now) => overLimit(request, env, now, "create", Number(env.CREATE_LIMIT_PER_HOUR) || 10);
 
-const view = (id, stored) => {
+// `snooze` is this profile's snooze token. The owner may have it: it can only snooze this one profile, which the owner can
+// already do with the id. The My alerts page uses it to put a working button on its test alert.
+const view = (id, stored, snoozed = null, snooze = null) => {
   const { topic, created, updated, ...profile } = stored;
-  return { id, topic, created, updated, profile };
+  return { id, topic, created, updated, snoozed_until: snoozed, snooze, profile };
 };
 
 // null when the caller holds the admin key, otherwise the response to send back.
@@ -134,7 +139,16 @@ async function adminList(request, env, url) {
   const page = await env.PROFILES.list({ prefix: "p:", limit: PAGE, cursor: url.searchParams.get("cursor") || undefined });
   const rows = await Promise.all(page.keys.map((k) => env.PROFILES.get(k.name, "json")));
   // The id is the owner's secret, so it is never handed to the alert job: the topic names a profile there.
-  const profiles = rows.filter(Boolean).map(({ topic, updated, ...profile }) => ({ topic, updated, ...profile }));
+  // Each person's snooze token and any snooze in force ride along: the job puts the token in the alert's button and
+  // skips anyone who is snoozed.
+  const now = Date.now();
+  const profiles = await Promise.all(rows.filter(Boolean).map(async ({ topic, updated, ...profile }) => ({
+    topic,
+    updated,
+    ...profile,
+    snooze: await snoozeToken(env.ADMIN_KEY, topic),
+    snoozed_until: await snoozedUntil(env, topic, now),
+  })));
   return reply(request, env, 200, { profiles, cursor: page.list_complete ? null : page.cursor });
 }
 
@@ -186,7 +200,7 @@ export async function handle(request, env, now = Date.now()) {
     const id = newId();
     const stored = { ...result.profile, topic: newTopic(), created: new Date(now).toISOString(), updated: new Date(now).toISOString() };
     await env.PROFILES.put(`p:${id}`, JSON.stringify(stored));
-    return reply(request, env, 201, view(id, stored));
+    return reply(request, env, 201, view(id, stored, null, await snoozeToken(env.ADMIN_KEY, stored.topic)));
   }
 
   const m = path.match(/^\/api\/profile\/([^/]+)$/);
@@ -196,7 +210,7 @@ export async function handle(request, env, now = Date.now()) {
     const existing = await env.PROFILES.get(`p:${id}`, "json");
     if (!existing) return reply(request, env, 404, { error: "No such profile." });
 
-    if (method === "GET") return reply(request, env, 200, view(id, existing));
+    if (method === "GET") return reply(request, env, 200, view(id, existing, await snoozedUntil(env, existing.topic, now), await snoozeToken(env.ADMIN_KEY, existing.topic)));
 
     if (method === "PUT") {
       const body = await readJson(request);
@@ -205,13 +219,41 @@ export async function handle(request, env, now = Date.now()) {
       if (!result.ok) return reply(request, env, 400, { errors: result.errors });
       const stored = { ...result.profile, topic: existing.topic, created: existing.created, updated: new Date(now).toISOString() };
       await env.PROFILES.put(`p:${id}`, JSON.stringify(stored));
-      return reply(request, env, 200, view(id, stored));
+      return reply(request, env, 200, view(id, stored, await snoozedUntil(env, existing.topic, now), await snoozeToken(env.ADMIN_KEY, existing.topic)));
     }
 
     if (method === "DELETE") {
       await env.PROFILES.delete(`p:${id}`);
+      await env.PROFILES.delete(SNOOZE_KEY(existing.topic));
       return reply(request, env, 204, null);
     }
+  }
+
+  // Resume alerts early: the owner's id says so, from the My alerts page.
+  const resume = path.match(/^\/api\/profile\/([^/]+)\/snooze$/);
+  if (resume && method === "DELETE") {
+    const id = resume[1];
+    if (!ID_RE.test(id)) return reply(request, env, 404, { error: "No such profile." });
+    const existing = await env.PROFILES.get(`p:${id}`, "json");
+    if (!existing) return reply(request, env, 404, { error: "No such profile." });
+    await env.PROFILES.delete(SNOOZE_KEY(existing.topic));
+    return reply(request, env, 204, null);
+  }
+
+  // The alert's snooze button. It carries no Origin (the ntfy app calls it), and the token is the only credential.
+  const snooze = path.match(/^\/api\/snooze\/([^/]+)\/([^/]+)$/);
+  if (snooze && method === "POST") {
+    const [, topic, token] = snooze;
+    if (!env.ADMIN_KEY) return reply(request, env, 503, { error: "Snooze is not configured." });
+    if (!TOPIC_RE.test(topic) || !(await safeEqual(token, await snoozeToken(env.ADMIN_KEY, topic)))) {
+      return reply(request, env, 404, { error: "Not found." });
+    }
+    if (await overLimit(request, env, now, "snooze", Number(env.SNOOZE_LIMIT_PER_HOUR) || 20)) {
+      return reply(request, env, 429, { error: "Too many snoozes. Try again later." }, { "Retry-After": "3600" });
+    }
+    const until = snoozeUntil(now).toISOString();
+    await env.PROFILES.put(SNOOZE_KEY(topic), until, { expiration: Math.ceil(Date.parse(until) / 1000) });
+    return reply(request, env, 200, { ok: true, until });
   }
 
   return reply(request, env, 404, { error: "Not found." });

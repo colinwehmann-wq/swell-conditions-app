@@ -307,7 +307,7 @@ class Digest(unittest.TestCase):
         self.assertLess(body.index("1. Windansea"), body.index("2. Swami's"))
         self.assertIn("Epic 9.1/10", body)
         self.assertIn("Good 7.4/10", body)
-        self.assertIn("4.0 ft at 14 s", body)
+        self.assertIn("4.0 ft swell at 14 s", body)
         self.assertIn("https://example.test/site/profile/", body)
 
     def test_each_line_has_the_peak_time_and_the_window(self):
@@ -320,7 +320,7 @@ class Digest(unittest.TestCase):
         title, body = P.digest(items, at(7, 5))
         self.assertEqual(title, "%d of your breaks are lining up" % len(items))
         self.assertIn("+3 more", body)
-        self.assertEqual(body.count("ft at"), P.MAX_LISTED)
+        self.assertEqual(body.count("ft swell at"), P.MAX_LISTED)
 
     def test_title_is_plain_ascii_for_a_header(self):
         title, _ = P.digest([self.item(CFG, 80.0), self.item(self.CFG2, 70.0)], at(7, 5))
@@ -351,7 +351,7 @@ class Message(unittest.TestCase):
         title, body = P.message("Swami's", w, CFG, at(7, 5), site_url="https://example.test/site/")
         self.assertEqual(title, "Swami's: your conditions peak at 8 AM")
         self.assertIn("best around 8:00 AM (in about 55 minutes), lined up 7 AM to 11 AM", body)
-        self.assertIn("4.0 ft at 14 s", body)
+        self.assertIn("4.0 ft swell at 14 s", body)
         self.assertIn("8.4/10", body)
         self.assertIn("https://example.test/site/profile/", body)
 

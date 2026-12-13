@@ -272,7 +272,7 @@ class ProfilePage(unittest.TestCase):
         html = page()
         for key in ("beginner", "intermediate", "advanced", "longboard"):
             self.assertIn('data-preset="%s"' % key, html)
-        self.assertIn("swell height at the offshore buoy", html)
+        self.assertIn("the height of the swell offshore", html)
         self.assertIn("What is stored", html)
         self.assertIn("No name, email or phone number", html)
 

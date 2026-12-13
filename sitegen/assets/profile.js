@@ -58,9 +58,9 @@
     if (!breaks.length) errors.push('Pick at least one break.');
 
     var hmin = num(v.height_min), hmax = num(v.height_max);
-    if (hmin === null || hmax === null || isNaN(hmin) || isNaN(hmax)) errors.push('Give the smallest and biggest wave height you want, in feet.');
-    else if (hmin > hmax) errors.push('The smallest wave height can\'t be bigger than the biggest.');
-    else if (hmin < 0 || hmax > 30) errors.push('Wave height has to be between 0 and 30 feet.');
+    if (hmin === null || hmax === null || isNaN(hmin) || isNaN(hmax)) errors.push('Give the smallest and biggest swell height you want, in feet.');
+    else if (hmin > hmax) errors.push('The smallest swell height can\'t be bigger than the biggest.');
+    else if (hmin < 0 || hmax > 30) errors.push('Swell height has to be between 0 and 30 feet.');
 
     var period = num(v.period_min);
     if (period === null || isNaN(period) || period < 0 || period > 25) errors.push('Minimum swell period has to be between 0 and 25 seconds.');

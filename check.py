@@ -260,7 +260,7 @@ def format_report(results, now):
         out.append("   src:   %s" % src)
         if res["forecast_height_ft"]:
             h_now = res["now_cond"][0]
-            out.append("   note:  buoy %.1f ft vs model %.1f ft at the beach — treat size as a range"
+            out.append("   note:  swell is %.1f ft at the buoy but %.1f ft in the model — treat the height as a range"
                        % (h_now, res["forecast_height_ft"]))
         out.append("   peak:  %s" % _window_line(res))
     out.append("")
@@ -413,7 +413,7 @@ def format_check(res, now):
         "",
         _bottom_line([res]),
         "",
-        "(%s · %s ft @ %s s from the %s, wind %s kt)" % (
+        "(%s · %s ft swell @ %s s from the %s, wind %s kt)" % (
             src,
             "%.1f" % h if h is not None else "?",
             "%.0f" % p if p is not None else "?",
@@ -433,7 +433,7 @@ def _best_first(results):
 def _digest_row(res):
     h, p, sd, wk, wd, tf = res["now_cond"]
     r = _rating(res["rating_score"])
-    size = "%.1f ft" % h if h is not None else "? ft"
+    size = "%.1f ft swell" % h if h is not None else "? ft swell"
     per = " @ %.0fs" % p if (p is not None and p >= 12) else ""
     if wk is None:
         wind = "wind ?"

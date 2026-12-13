@@ -60,7 +60,7 @@ No dependencies — Python 3.9+ standard library only.
 ## What counts as "GO"
 
 Per spot, scored 0–100 from five factors (weights in `sources/evaluate.py`):
-wave height in range, swell period, swell direction hitting the break, wind
+swell height in range, swell period, swell direction hitting the break, wind
 (offshore/light), and tide. A spot is **GO** when the score clears
 `alert_score_min` (default 70, a rating of 7) **and** it passes hard gates: height in the OK
 band, period at or above the minimum, and wind not blown out.
@@ -113,7 +113,7 @@ it looks at tomorrow.
 
 ## Personal alerts (profiles)
 
-Anyone can choose their own breaks and what they call ideal on the site's **My alerts** page (wave height,
+Anyone can choose their own breaks and what they call ideal on the site's **My alerts** page (swell height,
 swell period, wind, swell direction, tide, how early to be told, quiet hours) and get a notification about an
 hour before those conditions peak. No account: the page stores a long random id in the browser, shown as a
 private link, and each person gets a private ntfy channel.

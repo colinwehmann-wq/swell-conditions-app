@@ -211,7 +211,7 @@ def _footer(payload):
         '<p>Swellpeak, formerly Swell Check. A source-available project: the scoring, the tests and the roadmap are all in the '
         '<a href="%s">repository</a>. The raw numbers behind every page are in '
         '<a href="%sdata/latest.json">latest.json</a>.</p>'
-        '<p><a href="%sfeedback/">Send feedback</a></p>%s</div>'
+        '<p><a href="%sfeedback/">Send feedback</a> · <a href="%sprivacy/">Privacy</a></p>%s</div>'
         '<div><h2 class="foot-h">Please note</h2>'
         '<p>Informational only. Forecasts are wrong, buoys go offline, and the ocean is dangerous — '
         'check conditions yourself and surf within your ability.</p></div>'
@@ -220,6 +220,7 @@ def _footer(payload):
         '</div></footer>'
         % (esc(s["waves"]), esc(s["tides"]), esc(s["forecast"]), esc(payload["repo_url"]),
            esc(payload["site_url"].rstrip("/") + "/"), esc(payload["site_url"].rstrip("/") + "/"),
+           esc(payload["site_url"].rstrip("/") + "/"),
            ('<p class="foot-note">Visits are counted with <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">'
             'Cloudflare Web Analytics</a>: page views only, no cookies, no personal data.</p>' if _analytics(payload) else ""),
            _photo_credits(payload))
@@ -713,6 +714,82 @@ def feedback_page(payload):
     body = head + '<section class="sec"><div class="wrap">%s</div></section>' % _feedback_form(payload, "general")
     return _shell("Send feedback — Swellpeak", "Tell us what is missing, confusing or wrong with Swellpeak.",
                   body, "../", payload, "feedback", og_slug=media.HERO_SLUG, scripts=("feedback.js",))
+
+
+PRIVACY_UPDATED = "December 13, 2026"
+
+
+def privacy_page(payload):
+    """The privacy policy: what is stored, where, for how long, and which outside services a visit touches.
+    Written from what worker/ stores and what the pages load; update it whenever either changes."""
+    site = payload["site_url"].rstrip("/") + "/"
+    head = (
+        '<section class="page-head"><div class="wrap"><p class="crumb"><a href="../">← San Diego County</a></p>'
+        '<h1>Privacy</h1><p class="lede">Swellpeak has no accounts and asks for no email, phone number or name. '
+        'This page says exactly what is stored, where, for how long, and which outside services a visit touches. '
+        'Last updated %s.</p></div></section>' % PRIVACY_UPDATED
+    )
+    body = (
+        '<section class="sec"><div class="wrap legal">'
+        '<h2>Who runs this</h2>'
+        '<p>Swellpeak (formerly Swell Check) is a personal project by Colin Wehmann, a free surf-conditions guide for '
+        'San Diego County. To reach me about anything on this page, use the <a href="%(site)sfeedback/">feedback form</a>.</p>'
+
+        '<h2>Just visiting</h2>'
+        '<ul class="plain">'
+        '<li><strong>Page views are counted</strong> with Cloudflare Web Analytics: which pages are viewed, roughly where '
+        'from, and what kind of device. It uses no cookies and builds no profile of you.</li>'
+        '<li><strong>Your colour theme</strong> (light or dark) is remembered in your browser, on your device only.</li>'
+        '<li><strong>The site is hosted by GitHub Pages</strong>, and GitHub, like any web host, sees the address of whoever '
+        'loads a page.</li>'
+        '<li><strong>The map page</strong> loads its map tiles from the US Geological Survey, which sees your address and '
+        'the area you look at.</li>'
+        '<li>No ads, no tracking pixels, and nothing is sold or shared for marketing.</li></ul>'
+
+        '<h2>If you make an alert profile</h2>'
+        '<p>My alerts stores: the breaks you pick, the conditions you call ideal, and any quiet hours or busy times '
+        '(the FOMO guard) you set. It also stores a random private channel name for your alerts and, if you snooze, '
+        'until when. It does <strong>not</strong> store your name, email, phone number or location.</p>'
+        '<ul class="plain">'
+        '<li><strong>Where:</strong> in a Cloudflare database run for this project. The alert job on GitHub reads it '
+        'to decide when to message you.</li>'
+        '<li><strong>Your profile id</strong> is a long random value kept in your browser. Whoever has it can read, '
+        'change or delete that profile, so treat the private link like a password.</li>'
+        '<li><strong>How long:</strong> until you delete it with the Delete my profile button. A snooze ends by itself at '
+        '4 AM. Deleting removes the profile and any snooze.</li>'
+        '<li><strong>Abuse limits:</strong> to stop floods of new profiles, the service keeps a one-way scrambled '
+        'version of your network address for about an hour. It cannot be turned back into the address.</li></ul>'
+
+        '<h2>How alerts reach you</h2>'
+        '<p>Alerts are delivered by <a href="https://ntfy.sh" rel="noopener">ntfy.sh</a>, a free public notification '
+        'service. Each message names a break and its conditions. Your channel name is long and random, but ntfy channels have '
+        'no passwords: anyone who learns the name could read what is sent to it, so do not share it. The public channels on '
+        'the site are open to everyone by design.</p>'
+
+        '<h2>If you send feedback</h2>'
+        '<p>Feedback stores what you write (up to 500 characters), the break and rating you were looking at, and an email '
+        'address only if you choose to add one. Only I read it, and it is forwarded to my phone through ntfy.sh. It is '
+        'deleted automatically after six months. Do not put anything in it you would not want me to read.</p>'
+
+        '<h2>Where forecast data comes from</h2>'
+        '<p>The conditions come from NOAA, the National Weather Service, Open-Meteo and Scripps CDIP. The site fetches '
+        'them itself on a schedule, so nothing about you is sent to them.</p>'
+
+        '<h2>Your choices</h2>'
+        '<ul class="plain">'
+        '<li>Delete your alert profile any time on <a href="%(site)sprofile/">My alerts</a>.</li>'
+        '<li>Block the counter with any ad or tracker blocker. The site works the same.</li>'
+        '<li>To ask me to delete something, or about anything here, use the <a href="%(site)sfeedback/">feedback form</a>.</li></ul>'
+
+        '<h2>Children and changes</h2>'
+        '<p>Swellpeak is not aimed at children under 13 and does not knowingly collect anything from them. If this policy '
+        'changes, the date at the top changes with it. The source is public, so you can read exactly what the service does '
+        'in the <a href="%(repo)s">repository</a>.</p>'
+        '<p class="muted">This describes how a hobby project works. It is not legal advice.</p>'
+        '</div></section>'
+    ) % {"site": esc(site), "repo": esc(payload["repo_url"])}
+    return _shell("Privacy — Swellpeak", "What Swellpeak stores, where, for how long, and which outside services a visit touches.",
+                  head + body, "../", payload, "privacy", og_slug=media.HERO_SLUG)
 
 
 def profile_page(payload):

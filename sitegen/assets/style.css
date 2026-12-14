@@ -557,3 +557,9 @@ a.hero-fig:hover .fig-name { text-decoration: underline; }
 .tide-label { fill: var(--ink); font-size: 14px; font-weight: 600; }
 .tide-now { stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 4 4; }
 .tide-nowlabel { fill: var(--ink-2); font-weight: 600; }
+
+/* Privacy page: plain long-form text, kept to a readable line length. */
+.legal > * { max-width: 42em; }
+.legal h2 { margin-top: 1.8em; }
+.legal ul { margin: 10px 0 0; }
+.legal li { margin: 8px 0; }

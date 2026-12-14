@@ -97,7 +97,9 @@ equally good alternative if you prefer it.
 
 ## Phase 3: build
 
-- [ ] **Create the app project** and connect it to `data/latest.json` for all forecast data. (me)
+- [ ] **Create the app project** and connect it to `data/latest.json` for all forecast data. (me) The first piece is a
+      read-only prototype you test on your own iPhone with Expo Go; the plan is in
+      [APP_PROTOTYPE_PLAN.md](APP_PROTOTYPE_PLAN.md) (written 2026-12-13, nothing downloaded or built yet).
 - [ ] **Build the screens** from Phase 2. (me)
 - [ ] **Offline and error states.** (me) Last good data shown with a clear "updated at" time when the network or the
       site is down.

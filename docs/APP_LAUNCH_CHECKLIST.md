@@ -46,9 +46,11 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
 - [ ] **Find out about `swellpeak.com`.** (you) It is registered and not serving a site. Ask the registrar about a
       purchase, or settle for `swellpeak.io` or a `.app` domain (not yet checked).
 - [ ] **Social handles.** (you) Check Instagram, TikTok and similar for "swellpeak".
-- [ ] **Decide when the website is renamed from Swell Check to Swellpeak.** (you) Recommended: after the domain and the
-      trademark search are settled, and together with the app launch so the name changes once. Then update the site
-      title, README, LICENSE and NOTICE headings, and the footer. (me)
+- [x] **Website renamed from Swell Check to Swellpeak.** (me) Done 2026-12-13 for everything people see: the site, the
+      installed-app name, alert and snooze notification titles, README, LICENSE and NOTICE. Kept on purpose: the
+      repository and web address (`swell-conditions-app`), the profile service address, and the public ntfy channel
+      names, because changing them would break existing links, installs and subscriptions. Move the address once the
+      Swellpeak domain is secured, with a redirect from the old one.
 - [ ] **Domain name.** (you) Needed for a support page, privacy policy and a clean web address. A custom domain also lets
       the site move off `github.io` later.
 - [ ] **Support email address.** (you) Both stores require a way for users to reach you. Use a dedicated address, not

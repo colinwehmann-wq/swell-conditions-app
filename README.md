@@ -1,4 +1,7 @@
-# Swell Conditions App
+# Swellpeak
+
+(Formerly Swell Check, and before that the Swell Conditions App. The repository and the web address still use
+the old name, `swell-conditions-app`, until the site moves to its own domain.)
 
 A surf-alert system for San Diego County. It pulls live data from NOAA
 buoys, tide predictions, and a wind/wave forecast, scores 28 breaks against
@@ -302,7 +305,7 @@ See [`SCHEDULING.md`](SCHEDULING.md).
 
 ## License
 
-Swell Check is source-available under the [PolyForm Strict License 1.0.0](LICENSE): you can read it and use it for
+Swellpeak is source-available under the [PolyForm Strict License 1.0.0](LICENSE): you can read it and use it for
 noncommercial purposes, but you cannot copy it into your own product, distribute it or make changes based on it.
 For anything else, ask the owner. Third-party material (Leaflet, the break photos, and the data providers) is under
 its own terms: see [NOTICE.md](NOTICE.md). The plan for what stays public as the project grows is in

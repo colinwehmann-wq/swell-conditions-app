@@ -1,8 +1,8 @@
 # Notice: what the license does not cover
 
 The [LICENSE](LICENSE) (PolyForm Strict 1.0.0) covers the code, tests, configuration, break descriptions and
-documentation written for Swell Check. It does not cover the third-party material below, which stays under its
-own terms, and it does not grant any right to the name "Swell Check".
+documentation written for Swellpeak. It does not cover the third-party material below, which stays under its
+own terms, and it does not grant any right to the name "Swellpeak".
 
 ## Third-party code
 
@@ -18,7 +18,7 @@ versions of it, not to the rest of the site. Reusing a photo means following tha
 
 ## Data
 
-Swell Check shows data it does not own, and none of it is licensed by this repository:
+Swellpeak shows data it does not own, and none of it is licensed by this repository:
 
 - NOAA National Data Buoy Center buoy readings, NOAA CO-OPS tides and water temperature, and the National Weather
   Service surf forecasts used to calibrate the surf estimate (US government data).

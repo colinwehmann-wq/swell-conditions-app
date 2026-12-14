@@ -55,7 +55,7 @@ class Icons(unittest.TestCase):
 class Manifest(unittest.TestCase):
     def test_it_names_the_app_and_starts_at_the_home_page(self):
         m = manifest()
-        self.assertEqual(m["name"], "Swell Check")
+        self.assertEqual(m["name"], "Swellpeak")
         self.assertEqual(m["start_url"], "./")
         self.assertEqual(m["display"], "standalone")
 
@@ -114,7 +114,7 @@ class Build(unittest.TestCase):
             for rel in ("manifest.webmanifest", "sitemap.xml", "assets/apple-touch-icon.png", "assets/icon-192.png", "assets/icon-512.png"):
                 self.assertTrue(os.path.exists(os.path.join(out, rel)), rel)
             with open(os.path.join(out, "manifest.webmanifest")) as f:
-                self.assertEqual(json.load(f)["name"], "Swell Check")
+                self.assertEqual(json.load(f)["name"], "Swellpeak")
             ET.parse(os.path.join(out, "sitemap.xml"))             # well-formed
 
 

@@ -1,7 +1,7 @@
 # Profile service
 
 A small [Cloudflare Worker](https://developers.cloudflare.com/workers/) that stores anonymous surf
-profiles for Swell Check: which breaks someone saved and what conditions they call ideal. The website
+profiles for Swellpeak: which breaks someone saved and what conditions they call ideal. The website
 reads and writes it from the browser, and an hourly job reads it to send each person an alert about
 an hour before their kind of conditions arrive.
 

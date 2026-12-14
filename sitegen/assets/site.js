@@ -1,4 +1,4 @@
-/* Swell Check — progressive enhancement only. The site works without this file. */
+/* Swellpeak — progressive enhancement only. The site works without this file. */
 (function () {
   'use strict';
 

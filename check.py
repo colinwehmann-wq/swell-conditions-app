@@ -631,7 +631,7 @@ def run(args):
     if args.notify:
         for res in results:
             body = format_check(res, now)
-            notify.send("Swell check: %s" % res["name"], body)
+            notify.send("Swellpeak: %s" % res["name"], body)
         return 0
 
     report = format_report(results, now)

@@ -33,8 +33,22 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
 
 ## Phase 1: business, legal and accounts
 
-- [ ] **Name check for "Swell Check".** (you, I can search) Look for conflicts in the App Store, Google Play, the web and
-      the US trademark database before spending on a logo or listing. Pick a fallback name now.
+- [x] **Name.** (you) **Decided 2026-12-13: Swellpeak.** "Swell Check" was dropped: an iPhone app of that name appeared
+      in App Store search and the word "Swell" plus "Check" is descriptive and crowded. About 900 alternatives were checked
+      against the US App Store, `.com` and `.io` registries and web and trademark searches. Swellpeak had no App Store
+      title, no web or trademark hit, and a free `.io`. Its `.com` is registered (since January 2023, Swedish hosting,
+      no site loading).
+- [ ] **Official trademark search for SWELLPEAK and SWELL PEAK.** (you) At tmsearch.uspto.gov, in the software and
+      information-service classes. My earlier searches could not query the USPTO's own database, and "Swell" is crowded
+      (for example Surfline's swell and wind chart software marks). Do this before paying for a logo.
+- [ ] **Reserve the app name in App Store Connect** as soon as the Apple developer account is active. (you) Apple
+      assigns names first come, first served, so do not wait.
+- [ ] **Find out about `swellpeak.com`.** (you) It is registered and not serving a site. Ask the registrar about a
+      purchase, or settle for `swellpeak.io` or a `.app` domain (not yet checked).
+- [ ] **Social handles.** (you) Check Instagram, TikTok and similar for "swellpeak".
+- [ ] **Decide when the website is renamed from Swell Check to Swellpeak.** (you) Recommended: after the domain and the
+      trademark search are settled, and together with the app launch so the name changes once. Then update the site
+      title, README, LICENSE and NOTICE headings, and the footer. (me)
 - [ ] **Domain name.** (you) Needed for a support page, privacy policy and a clean web address. A custom domain also lets
       the site move off `github.io` later.
 - [ ] **Support email address.** (you) Both stores require a way for users to reach you. Use a dedicated address, not

@@ -137,9 +137,11 @@ Nothing here switches ntfy off. ntfy keeps working until the last step, so no on
 
 ## Phase 4: compliance and store paperwork
 
-- [ ] **Privacy policy page** on the site, in plain language: what the app stores (an anonymous profile, push token,
-      feedback text), what it does not (no names, emails or phone numbers), how to delete it, and which services it uses
-      (Cloudflare, Firebase, Open-Meteo, NOAA, CDIP, ntfy). Both stores require a public URL. (me draft, you approve)
+- [x] **Privacy policy page** on the site, in plain language. (me draft, you approve) Drafted 2026-12-13 at `/privacy/`
+      (branch `privacy-policy`): covers visiting the site, alert profiles, ntfy delivery, feedback, outside services and
+      how to delete. Tests tie its numbers (six months, 500 characters, about an hour) to the Worker's code. **Still to
+      do before the app ships:** add the app's own data (push token, Firebase, crash reports and app analytics) once those
+      exist, say that alerts move from ntfy to the app, and have the lawyer review it. Both stores need this public URL.
 - [ ] **Apple "App Privacy" answers** in App Store Connect. (you, with my draft answers)
 - [ ] **Google Play "Data safety" form.** (you, with my draft answers)
 - [ ] **In-app delete.** (me) Apple requires people to be able to delete their data inside the app. The profile delete

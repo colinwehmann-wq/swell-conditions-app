@@ -1,4 +1,4 @@
-# Cloudflare Worker for Swell Check profiles. Deploy from this folder with:  npx wrangler deploy
+# Cloudflare Worker for Swellpeak profiles. Deploy from this folder with:  npx wrangler deploy
 # Full walkthrough in README.md.
 
 name = "swell-profiles"

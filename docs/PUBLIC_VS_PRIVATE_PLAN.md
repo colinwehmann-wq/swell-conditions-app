@@ -1,4 +1,4 @@
-# Keeping Swell Check yours: public versus private
+# Keeping Swellpeak yours: public versus private
 
 A plan for deciding what to keep public before the app work starts. This is a plan, not legal advice: have a lawyer
 look at the license and any trademark filing before relying on them.
@@ -55,7 +55,7 @@ protection for the least loss, but the most moving parts to build and keep worki
    subscriptions), because that is when copying hurts and when Open-Meteo's non-commercial terms stop working anyway.
 3. **If B:** move the site to Cloudflare Pages first, check the Actions minutes, then switch the repository to private.
 4. **Either way, before launch:**
-   - Run a name search for "Swell Check" and register the domain; consider a trademark filing.
+   - Run a name search for "Swellpeak" and register the domain; consider a trademark filing.
    - Keep every secret out of the app. The app talks only to the Worker; the admin key and GitHub token never ship.
    - Tighten the Worker's rate limits, and consider Apple App Attest so only your real app is trusted.
    - Move off Open-Meteo's free tier or to another forecast source.

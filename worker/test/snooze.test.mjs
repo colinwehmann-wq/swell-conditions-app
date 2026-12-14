@@ -216,7 +216,7 @@ test("tapping snooze sends one confirmation to that person's own channel and now
   const { url, init } = env.sent[0];
   assert.equal(url, `https://ntfy.sh/${made.topic}`);
   assert.equal(init.method, "POST");
-  assert.equal(init.headers.Title, "Swell Check alerts snoozed");
+  assert.equal(init.headers.Title, "Swellpeak alerts snoozed");
   assert.equal(init.headers.Click, `${SITE}/swell-conditions-app/profile/`);
   assert.match(init.body, /paused until Sun 4:00 AM \(Pacific\)/);
   assert.match(init.body, /Tap Undo if that was a mistake/);
@@ -301,7 +301,7 @@ test("Undo ends the snooze at once and sends an 'alerts back on' notification", 
   assert.equal(env.sent.length, 2);
   const { url, init } = env.sent[1];
   assert.equal(url, `https://ntfy.sh/${made.topic}`);
-  assert.equal(init.headers.Title, "Swell Check alerts are back on");
+  assert.equal(init.headers.Title, "Swellpeak alerts are back on");
   assert.match(init.body, /Snooze undone/);
   assert.equal(init.headers.Actions, undefined);                 // nothing left to undo
   assert.ok(!JSON.stringify(init).includes(token));
@@ -313,7 +313,7 @@ test("Undo with nothing to undo changes nothing, and repeats 'back on' at most o
   const token = await snoozeToken(ADMIN, made.topic);
   assert.deepEqual(await json(await undo(env, made, { token })), { ok: true, was_snoozed: false });
   assert.equal(env.sent.length, 1);                              // told once that alerts are on
-  assert.equal(env.sent[0].init.headers.Title, "Swell Check alerts are back on");
+  assert.equal(env.sent[0].init.headers.Title, "Swellpeak alerts are back on");
   assert.deepEqual(await json(await undo(env, made, { token })), { ok: true, was_snoozed: false });
   assert.equal(env.sent.length, 1);                              // a second tap straight after adds nothing
   assert.deepEqual(await json(await call(env, "POST", `/api/unsnooze/${made.topic}/${token}`, { now: TEN_AM + 61000 })), { ok: true, was_snoozed: false });
@@ -373,7 +373,7 @@ test("when ntfy answers 'too many requests', the confirmation is retried until i
   assert.equal(res.status, 200);
   assert.equal(env.attempts.length, 3);
   assert.equal(env.sent.length, 1);
-  assert.equal(env.sent[0].init.headers.Title, "Swell Check alerts snoozed");
+  assert.equal(env.sent[0].init.headers.Title, "Swellpeak alerts snoozed");
   assert.deepEqual(env.slept, [2000, 5000]);
 });
 
@@ -422,7 +422,7 @@ test("an Undo that ntfy refused is repeated on the next Undo tap", async () => {
   assert.equal(await env.PROFILES.get("z:" + made.topic), null); // but the alerts are back on
   await undo(env, made, { token });
   assert.equal(env.sent.length, 2);
-  assert.equal(env.sent[1].init.headers.Title, "Swell Check alerts are back on");
+  assert.equal(env.sent[1].init.headers.Title, "Swellpeak alerts are back on");
 });
 
 test("snooze, undo, snooze again inside a minute: each real change sends its own message", async () => {
@@ -432,7 +432,7 @@ test("snooze, undo, snooze again inside a minute: each real change sends its own
   await tap(env, made, { token });
   await undo(env, made, { token });
   await tap(env, made, { token });
-  assert.deepEqual(env.sent.map((m) => m.init.headers.Title), ["Swell Check alerts snoozed", "Swell Check alerts are back on", "Swell Check alerts snoozed"]);
+  assert.deepEqual(env.sent.map((m) => m.init.headers.Title), ["Swellpeak alerts snoozed", "Swellpeak alerts are back on", "Swellpeak alerts snoozed"]);
 });
 
 test("a refused storage write for the hourly counter does not break the tap", async () => {

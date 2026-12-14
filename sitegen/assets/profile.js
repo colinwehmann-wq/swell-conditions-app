@@ -492,8 +492,8 @@
   var testBtn = savedEl.querySelector('[data-pf-test]');
   testBtn.addEventListener('click', function () {
     testBtn.disabled = true;
-    var headers = { Title: 'Swell Check test' };
-    var body = 'If you can read this, your Swell Check alerts will reach you.';
+    var headers = { Title: 'Swellpeak test' };
+    var body = 'If you can read this, your Swellpeak alerts will reach you.';
     if (snoozeKey && API) {
       headers.Actions = 'http, Snooze until tomorrow, ' + API + '/api/snooze/' + topic + '/' + snoozeKey + ', method=POST, clear=true';
       body += ' Every real alert has a Snooze until tomorrow button. Tap it here to try it: it will pause your alerts until 4 AM Pacific, and you can resume from this page.';

@@ -1,4 +1,4 @@
-// Swell Check profile service: a Cloudflare Worker that keeps anonymous surf profiles in KV.
+// Swellpeak profile service: a Cloudflare Worker that keeps anonymous surf profiles in KV.
 //
 // There are no accounts. Creating a profile returns a long random `id`; whoever holds it can read,
 // change and delete that profile, so the site keeps it in the browser and offers it as a private

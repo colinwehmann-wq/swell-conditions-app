@@ -401,8 +401,8 @@ def make_payload(inputs, now):
 def manifest():
     """The web app manifest: lets a phone put the site on the home screen with its own icon and no browser bar."""
     return {
-        "name": "Swell Check",
-        "short_name": "Swell Check",
+        "name": "Swellpeak",
+        "short_name": "Swellpeak",
         "description": "Surf conditions, ratings and personal alerts for every break in San Diego County.",
         "start_url": "./",
         "scope": "./",

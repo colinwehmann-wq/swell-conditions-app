@@ -116,7 +116,7 @@ const profileUrl = (env) => `${(env.SITE_URL || SITE_URL).replace(/\/+$/, "")}/p
 // rides only in the button, never in the text.
 export function confirmSnooze(env, topic, until, undoUrl, fetchImpl = fetch, sleep = defaultSleep) {
   return tell(env, topic, {
-    Title: "Swell Check alerts snoozed",
+    Title: "Swellpeak alerts snoozed",
     Tags: "zzz",
     Click: profileUrl(env),
     Actions: `http, Undo, ${undoUrl}, method=POST, clear=true`,
@@ -125,7 +125,7 @@ export function confirmSnooze(env, topic, until, undoUrl, fetchImpl = fetch, sle
 
 export function confirmUnsnooze(env, topic, fetchImpl = fetch, sleep = defaultSleep) {
   return tell(env, topic, {
-    Title: "Swell Check alerts are back on",
+    Title: "Swellpeak alerts are back on",
     Tags: "ocean",
     Click: profileUrl(env),
   }, "Snooze undone. You will get alerts again, starting with the next check (within about half an hour).", fetchImpl, sleep);

@@ -170,7 +170,7 @@ def _photo_credits(payload):
 def _header(prefix):
     return (
         '<header class="top"><div class="wrap top-in">'
-        '<a class="brand" href="%(p)s"><span class="brand-mark" aria-hidden="true">≈</span>Swell Check</a>'
+        '<a class="brand" href="%(p)s"><span class="brand-mark" aria-hidden="true">≈</span>Swellpeak</a>'
         '<nav class="nav" id="nav" aria-label="Primary">'
         '<a href="%(p)s#now">Now</a><a href="%(p)sbreaks/">All breaks</a><a href="%(p)s#week">Week</a>'
         '<a href="%(p)s#alerts">Alerts</a><a href="%(p)s#how">How it works</a>'
@@ -208,7 +208,7 @@ def _footer(payload):
         '<li>Maps: imagery and map data from <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" '
         'rel="noopener">USGS The National Map</a>, drawn with <a href="https://leafletjs.com" rel="noopener">Leaflet</a></li></ul></div>'
         '<div><h2 class="foot-h">About</h2>'
-        '<p>An open-source project. The scoring, the tests and the roadmap are all in the '
+        '<p>Swellpeak, formerly Swell Check. A source-available project: the scoring, the tests and the roadmap are all in the '
         '<a href="%s">repository</a>. The raw numbers behind every page are in '
         '<a href="%sdata/latest.json">latest.json</a>.</p>'
         '<p><a href="%sfeedback/">Send feedback</a></p>%s</div>'
@@ -253,7 +253,7 @@ def _shell(title, description, body, prefix, payload, extra_class="", og_slug=No
     # The home-screen icon and the manifest that lets a phone install the site as an app.
     head_extra = ('<link rel="apple-touch-icon" href="%sassets/apple-touch-icon.png">'
                   '<link rel="manifest" href="%smanifest.webmanifest">'
-                  '<meta name="apple-mobile-web-app-title" content="Swell Check">' % (prefix, prefix))
+                  '<meta name="apple-mobile-web-app-title" content="Swellpeak">' % (prefix, prefix))
     return (
         '<!doctype html><html lang="en"><head>'
         '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -553,7 +553,7 @@ def index_page(payload):
         '</ol><p class="note">Built in dependency-free Python, rebuilt several times a day by GitHub Actions, with a test suite that runs on every change. '
         '<a href="%s">Read the code and the roadmap.</a></p></div></section>' % (esc(SWELL_EXPLAINER), esc(payload["repo_url"]))
     )
-    return _shell("Swell Check — surf conditions for San Diego County",
+    return _shell("Swellpeak — surf conditions for San Diego County",
                   "Live surf conditions, a 7-day outlook and opt-in alerts for %d breaks from Oceanside to the border." % total,
                   hero + _sheet(finder + now_sec + week + boards + alerts + how), "", payload, "home", media.HERO_SLUG,
                   scripts=("peaks.js", "search.js"))
@@ -591,7 +591,7 @@ def breaks_page(payload):
         'generally behaves, not gospel. They live in <a href="%s/blob/main/config.py">config.py</a> and are easy to tune.</p>'
         '</div></section>' % ("".join(sections), esc(payload["repo_url"]))
     )
-    return _shell("All breaks — Swell Check",
+    return _shell("All breaks — Swellpeak",
                   "Live surf ratings for all %d breaks in San Diego County, Oceanside to the border." % total,
                   body, "../", payload, "breaks", og_slug=media.HERO_SLUG, scripts=("search.js",))
 
@@ -656,7 +656,7 @@ def map_page(payload):
         '<ul class="plain">%s</ul></details></div></section>'
         % (len(points), legend, _json_for_script(points), len(points), names)
     )
-    return _shell("Surf map — Swell Check",
+    return _shell("Surf map — Swellpeak",
                   "Every surf break in San Diego County on a satellite map, with live ratings. Tap one for its conditions.",
                   body, "../", payload, "map", og_slug=media.HERO_SLUG, scripts=("vendor/leaflet/leaflet.js", "map.js"),
                   styles=("vendor/leaflet/leaflet.css",))
@@ -711,7 +711,7 @@ def feedback_page(payload):
         '"How was it?" at the bottom of its page.</p></div></section>'
     )
     body = head + '<section class="sec"><div class="wrap">%s</div></section>' % _feedback_form(payload, "general")
-    return _shell("Send feedback — Swell Check", "Tell us what is missing, confusing or wrong with Swell Check.",
+    return _shell("Send feedback — Swellpeak", "Tell us what is missing, confusing or wrong with Swellpeak.",
                   body, "../", payload, "feedback", og_slug=media.HERO_SLUG, scripts=("feedback.js",))
 
 
@@ -806,7 +806,7 @@ def profile_page(payload):
         % (esc(payload.get("profiles_api", "")), picks, surf.range_text(3), surf.range_text(4), surf.range_text(6),
            _dir_options(), _dir_options(), _hour_options(22), _hour_options(4), _IOS, _ANDROID)
     )
-    return _shell("My alerts — Swell Check",
+    return _shell("My alerts — Swellpeak",
                   "Choose your breaks and ideal conditions and get a surf alert about an hour before they line up.",
                   head + form, "../", payload, "profile", og_slug=media.HERO_SLUG, scripts=("profile.js",))
 
@@ -934,7 +934,7 @@ def spot_page(spot, payload):
         '<p class="note">ntfy channels are public: anyone who knows the name can read or post to it.</p></div></section>'
         % (esc(spot["name"]), esc(spot["name"]), _IOS, _ANDROID, subscribe_buttons(spot["name"], spot["ntfy"])))
     body = hero + _sheet(now_sec + today + _tide_section(spot, payload) + week + bring + likes + alerts)
-    return _shell("%s — Swell Check" % spot["name"],
+    return _shell("%s — Swellpeak" % spot["name"],
                   "Live conditions, today's best window and a 7-day outlook for %s, %s." % (spot["name"], spot["area"]),
                   body, "../../", payload, "spot", spot["slug"], scripts=("feedback.js",))
 
@@ -944,4 +944,4 @@ def not_found_page(payload):
     prefix = urlparse(payload["site_url"]).path.rstrip("/") + "/"
     body = ('<section class="hero"><div class="wrap"><p class="kicker">404</p><h1>That page wiped out.</h1>'
             '<p class="lede"><a href="%s">Head back to the conditions.</a></p></div></section>' % esc(prefix))
-    return _shell("Not found — Swell Check", "Page not found.", body, prefix, payload)
+    return _shell("Not found — Swellpeak", "Page not found.", body, prefix, payload)

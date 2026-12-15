@@ -230,14 +230,14 @@ export const isOld = (minutes: number | null): boolean => minutes !== null && mi
 
 // ------------------------------------------------------------------ network
 
-/** Fetch and parse the published file. `fetchFn` is passed in so tests don't touch the network. */
-export async function fetchLatest(fetchFn: typeof fetch, url: string = LATEST_URL, timeoutMs = 15000): Promise<Latest> {
+/** Download the published file as JSON, without interpreting it. `fetchFn` is passed in so tests don't touch the network. */
+export async function fetchLatestRaw(fetchFn: typeof fetch, url: string = LATEST_URL, timeoutMs = 15000): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetchFn(url, { signal: controller.signal });
     if (!res.ok) throw new LatestError(`The surf data service answered ${res.status}.`);
-    return parseLatest(await res.json());
+    return await res.json();
   } catch (e) {
     if (e instanceof LatestError) throw e;
     if (e instanceof Error && e.name === 'AbortError') throw new LatestError('The surf data took too long to load.');
@@ -245,4 +245,9 @@ export async function fetchLatest(fetchFn: typeof fetch, url: string = LATEST_UR
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Download and parse the published file. */
+export async function fetchLatest(fetchFn: typeof fetch, url: string = LATEST_URL, timeoutMs = 15000): Promise<Latest> {
+  return parseLatest(await fetchLatestRaw(fetchFn, url, timeoutMs));
 }

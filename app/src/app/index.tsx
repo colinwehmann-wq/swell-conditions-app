@@ -30,7 +30,7 @@ function Row({ row, latest }: { row: BreakRow; latest: Latest }) {
 export default function Today() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { data, fetchedAt, error, loading, refreshing, refresh } = useLatest();
+  const { data, fetchedAt, fromCache, error, loading, refreshing, refresh } = useLatest();
 
   if (loading) {
     return (
@@ -65,7 +65,11 @@ export default function Today() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       ListHeaderComponent={
         <View style={{ marginBottom: Space.m }}>
-          {error ? <Notice>Couldn’t refresh ({error}) Showing the last data we have.</Notice> : null}
+          {error ? (
+            <Notice>
+              Couldn’t refresh. {fromCache ? 'Showing the copy saved on this phone' : 'Showing the last data we have'}, from {data.generatedLabel}. {error}
+            </Notice>
+          ) : null}
           {isOld(age) ? <Notice>This data is {ageLabel(age)}. Pull down to refresh.</Notice> : null}
           {h ? (
             <>

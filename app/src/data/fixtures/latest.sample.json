@@ -1,0 +1,2723 @@
+{
+ "ranking": [
+  "bird-rock",
+  "pipes",
+  "del-mar",
+  "scripps-pier",
+  "mission-beach",
+  "oceanside",
+  "oceanside-pier",
+  "buccaneer",
+  "torrey-pines",
+  "pacific-beach",
+  "blacks",
+  "moonlight",
+  "d-street",
+  "cardiff",
+  "fletcher-cove",
+  "tourmaline",
+  "ocean-beach",
+  "grandview",
+  "ponto",
+  "imperial-beach",
+  "tijuana-sloughs",
+  "swamis",
+  "beacons",
+  "tamarack",
+  "windansea",
+  "sunset-cliffs",
+  "coronado",
+  "la-jolla-shores"
+ ],
+ "sources": {
+  "waves": "NOAA National Data Buoy Center \u2014 buoys 46224 (Oceanside Offshore), 46225 (Torrey Pines Outer), 46258 (Mission Bay West) and 46232 (Point Loma South)",
+  "tides": "NOAA CO-OPS tide predictions \u2014 station 9410230 (La Jolla)",
+  "forecast": "Open-Meteo Marine and Weather APIs (CC BY 4.0)"
+ },
+ "generated": "2026-12-14T18:01:05.743061-08:00",
+ "breaks": [
+  {
+   "slug": "oceanside",
+   "name": "Oceanside Harbor",
+   "area": "Oceanside",
+   "aliases": [
+    "oside",
+    "harbor",
+    "oceanside harbor"
+   ],
+   "rating": 1.9,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "oceanside-pier",
+   "name": "Oceanside Pier",
+   "area": "Oceanside",
+   "aliases": [
+    "oside pier",
+    "oceanside city beach"
+   ],
+   "rating": 1.9,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "buccaneer",
+   "name": "Buccaneer Beach",
+   "area": "Oceanside",
+   "aliases": [
+    "buc",
+    "south oceanside"
+   ],
+   "rating": 1.9,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "tamarack",
+   "name": "Tamarack",
+   "area": "Carlsbad",
+   "aliases": [
+    "tamarack beach",
+    "carlsbad"
+   ],
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "ponto",
+   "name": "Ponto",
+   "area": "Carlsbad",
+   "aliases": [
+    "south ponto",
+    "south carlsbad",
+    "ponto jetty"
+   ],
+   "rating": 1.7,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "grandview",
+   "name": "Grandview",
+   "area": "Leucadia",
+   "aliases": [
+    "grandview surf beach"
+   ],
+   "rating": 1.7,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "beacons",
+   "name": "Beacon's",
+   "area": "Leucadia",
+   "aliases": [
+    "beacons",
+    "beacon"
+   ],
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "moonlight",
+   "name": "Moonlight Beach",
+   "area": "Encinitas",
+   "aliases": [
+    "moonlight",
+    "d street"
+   ],
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "d-street",
+   "name": "D Street",
+   "area": "Encinitas",
+   "aliases": [
+    "d st",
+    "boneyard",
+    "boneyards"
+   ],
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "swamis",
+   "name": "Swami's",
+   "area": "Encinitas",
+   "aliases": [
+    "swamis",
+    "swami",
+    "self realization"
+   ],
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.4 ft at 11 s"
+  },
+  {
+   "slug": "pipes",
+   "name": "Pipes",
+   "area": "Cardiff",
+   "aliases": [
+    "pipes",
+    "san elijo",
+    "san elijo state beach",
+    "san elijo campground",
+    "campgrounds",
+    "pipes cardiff"
+   ],
+   "rating": 2.0,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "cardiff",
+   "name": "Cardiff Reef",
+   "area": "Cardiff",
+   "aliases": [
+    "cardiff",
+    "cardiff by the sea",
+    "seaside",
+    "seaside reef"
+   ],
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "fletcher-cove",
+   "name": "Fletcher Cove",
+   "area": "Solana Beach",
+   "aliases": [
+    "fletchers",
+    "tabletops",
+    "solana beach",
+    "solana"
+   ],
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "del-mar",
+   "name": "Del Mar",
+   "area": "Del Mar",
+   "aliases": [
+    "15th street",
+    "dog beach",
+    "del mar dog beach"
+   ],
+   "rating": 2.0,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "torrey-pines",
+   "name": "Torrey Pines",
+   "area": "Torrey Pines",
+   "aliases": [
+    "torrey pines state beach",
+    "torrey pines state reserve",
+    "flat rock"
+   ],
+   "rating": 1.9,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "blacks",
+   "name": "Blacks",
+   "area": "La Jolla",
+   "aliases": [
+    "black's",
+    "blacks beach",
+    "torrey pines glider port"
+   ],
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "scripps-pier",
+   "name": "Scripps Pier",
+   "area": "La Jolla",
+   "aliases": [
+    "scripps",
+    "la jolla scripps",
+    "the canyon"
+   ],
+   "rating": 2.0,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "la-jolla-shores",
+   "name": "La Jolla Shores",
+   "area": "La Jolla",
+   "aliases": [
+    "shores",
+    "the shores"
+   ],
+   "rating": 1.5,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "windansea",
+   "name": "Windansea",
+   "area": "La Jolla",
+   "aliases": [
+    "windansea beach",
+    "wind and sea",
+    "wind n sea"
+   ],
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "bird-rock",
+   "name": "Bird Rock",
+   "area": "La Jolla",
+   "aliases": [
+    "birdrock",
+    "bird rock reef"
+   ],
+   "rating": 3.9,
+   "band": "orange",
+   "label": "Poor",
+   "size": "1.5 ft at 12 s"
+  },
+  {
+   "slug": "tourmaline",
+   "name": "Tourmaline",
+   "area": "Pacific Beach",
+   "aliases": [
+    "tourmaline surfing park",
+    "tourmaline surf park",
+    "law street"
+   ],
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.9 ft at 11 s"
+  },
+  {
+   "slug": "pacific-beach",
+   "name": "Pacific Beach",
+   "area": "Pacific Beach",
+   "aliases": [
+    "pb",
+    "crystal pier",
+    "garnet",
+    "pb pier"
+   ],
+   "rating": 1.9,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.9 ft at 11 s"
+  },
+  {
+   "slug": "mission-beach",
+   "name": "Mission Beach",
+   "area": "Mission Beach",
+   "aliases": [
+    "mb",
+    "belmont park",
+    "south mission"
+   ],
+   "rating": 2.0,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.9 ft at 11 s"
+  },
+  {
+   "slug": "ocean-beach",
+   "name": "Ocean Beach",
+   "area": "Ocean Beach",
+   "aliases": [
+    "ob",
+    "ob pier",
+    "ocean beach pier"
+   ],
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.9 ft at 11 s"
+  },
+  {
+   "slug": "sunset-cliffs",
+   "name": "Sunset Cliffs",
+   "area": "Point Loma",
+   "aliases": [
+    "the cliffs",
+    "luscombes",
+    "garbage",
+    "pepper park",
+    "point loma"
+   ],
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "size": "1.9 ft at 11 s"
+  },
+  {
+   "slug": "coronado",
+   "name": "Coronado",
+   "area": "Coronado",
+   "aliases": [
+    "coronado beach",
+    "hotel del",
+    "central beach"
+   ],
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "size": "2.3 ft at 12 s"
+  },
+  {
+   "slug": "imperial-beach",
+   "name": "Imperial Beach",
+   "area": "Imperial Beach",
+   "aliases": [
+    "ib",
+    "ib pier",
+    "imperial beach pier"
+   ],
+   "rating": 1.7,
+   "band": "red",
+   "label": "Very poor",
+   "size": "2.3 ft at 12 s"
+  },
+  {
+   "slug": "tijuana-sloughs",
+   "name": "Tijuana Sloughs",
+   "area": "Imperial Beach",
+   "aliases": [
+    "the sloughs",
+    "sloughs",
+    "border field",
+    "border"
+   ],
+   "rating": 1.7,
+   "band": "red",
+   "label": "Very poor",
+   "size": "2.3 ft at 12 s"
+  }
+ ],
+ "generated_label": "Mon Dec 14, 6:01 PM PST",
+ "headline": {
+  "kicker": "Looking ahead",
+  "title": "Not today. Best bet: Thursday at Coronado.",
+  "sub": "Waist-high, solid, lined-up swell. Surf about 2\u20134 ft.",
+  "slug": "coronado",
+  "fig": {
+   "slug": "coronado",
+   "name": "Coronado",
+   "rating": 7.8,
+   "band": "green",
+   "label": "Good"
+  },
+  "anchor": "2026-12-17T07:00:00-08:00"
+ },
+ "spots": [
+  {
+   "slug": "swamis",
+   "name": "Swami's",
+   "area": "Encinitas",
+   "aliases": [
+    "swamis",
+    "swami",
+    "self realization"
+   ],
+   "lat": 33.0361,
+   "lon": -117.2925,
+   "notes": "Right-hand reef point with a long wall on west to northwest swell; south and southwest are softer. Best with light east wind, and it holds its shape as it gets bigger. Crowded when it's good, and the lot fills early.",
+   "verdict": "FLAT",
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "now": {
+    "height_ft": 1.4,
+    "surf_ft": [
+     1,
+     2
+    ],
+    "period_s": 11.0,
+    "swell_dir_deg": 240.0,
+    "swell_dir": "WSW",
+    "wind_kn": 2.0,
+    "wind_dir_deg": 155,
+    "wind_dir": "SSE",
+    "wind_relation": "onshore",
+    "tide_ft": 0.5,
+    "tide_state": "falling",
+    "words": {
+     "size": "small (knee-high)",
+     "power": "solid, lined-up swell",
+     "wind": "no wind \u2014 glassy and clean",
+     "tide": "Low tide, going out"
+    }
+   },
+   "secondary_swell": {
+    "height_ft": 1.2,
+    "period_s": 9.0,
+    "dir_deg": 286,
+    "dir": "WNW",
+    "in_window": true
+   },
+   "board": {
+    "key": "longboard",
+    "label": "Longboard",
+    "why": "Small waves: you want paddle power and glide to catch them."
+   },
+   "buoy": {
+    "id": "46224",
+    "age_minutes": 35,
+    "stale": false
+   },
+   "window": null,
+   "window_soon": false,
+   "timeline_label": "Tomorrow",
+   "timeline": [
+    {
+     "time": "2026-12-15T06:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.8,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.3,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 10.0,
+     "wind_kn": 6.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T07:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.6,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.2,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 10.0,
+     "wind_kn": 6.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T08:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.8,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.2,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 10.0,
+     "wind_kn": 4.0,
+     "tide_ft": 3.1
+    },
+    {
+     "time": "2026-12-15T09:00:00-08:00",
+     "label": "Very poor",
+     "rating": 2.0,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.2,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 11.0,
+     "wind_kn": 1.0,
+     "tide_ft": 3.4
+    },
+    {
+     "time": "2026-12-15T10:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.7,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.2,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 11.0,
+     "wind_kn": 1.0,
+     "tide_ft": 3.7
+    },
+    {
+     "time": "2026-12-15T11:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.7,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.2,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 12.0,
+     "wind_kn": 5.0,
+     "tide_ft": 4.0
+    },
+    {
+     "time": "2026-12-15T12:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.7,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.2,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 11.0,
+     "wind_kn": 5.0,
+     "tide_ft": 4.1
+    },
+    {
+     "time": "2026-12-15T13:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.7,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.2,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 11.0,
+     "wind_kn": 5.0,
+     "tide_ft": 3.9
+    },
+    {
+     "time": "2026-12-15T14:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.7,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.3,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 12.0,
+     "wind_kn": 5.0,
+     "tide_ft": 3.5
+    },
+    {
+     "time": "2026-12-15T15:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.7,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.3,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 12.0,
+     "wind_kn": 4.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T16:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.7,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.3,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 12.0,
+     "wind_kn": 3.0,
+     "tide_ft": 2.2
+    }
+   ],
+   "outlook": [
+    {
+     "date": "2026-12-15",
+     "weekday": "Tue",
+     "day": "Dec 15",
+     "lead_days": 1,
+     "confidence": "high",
+     "rating": 2.0,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      1.2,
+      1.3
+     ],
+     "surf_range_ft": [
+      1,
+      2
+     ],
+     "peak": "2026-12-15T09:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 1.2,
+      "surf_ft": [
+       1,
+       2
+      ],
+      "period_s": 11.0,
+      "swell_dir_deg": 235,
+      "swell_dir": "SW",
+      "wind_kn": 1.0,
+      "wind_dir_deg": 104,
+      "wind_dir": "ESE",
+      "wind_relation": "offshore",
+      "tide_ft": 3.4,
+      "tide_state": "rising",
+      "words": {
+       "size": "tiny (ankle-high)",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, coming in"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-16",
+     "weekday": "Wed",
+     "day": "Dec 16",
+     "lead_days": 2,
+     "confidence": "medium",
+     "rating": 3.9,
+     "band": "orange",
+     "label": "Poor",
+     "height_range_ft": [
+      1.4,
+      1.5
+     ],
+     "surf_range_ft": [
+      1,
+      2
+     ],
+     "peak": "2026-12-16T08:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 1.4,
+      "surf_ft": [
+       1,
+       2
+      ],
+      "period_s": 13.0,
+      "swell_dir_deg": 202,
+      "swell_dir": "SSW",
+      "wind_kn": 2.0,
+      "wind_dir_deg": 83,
+      "wind_dir": "E",
+      "wind_relation": "offshore",
+      "tide_ft": 2.7,
+      "tide_state": "falling",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-17",
+     "weekday": "Thu",
+     "day": "Dec 17",
+     "lead_days": 3,
+     "confidence": "medium",
+     "rating": 2.0,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      1.5,
+      1.7
+     ],
+     "surf_range_ft": [
+      1,
+      3
+     ],
+     "peak": "2026-12-17T07:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 1.7,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 12.0,
+      "swell_dir_deg": 200,
+      "swell_dir": "SSW",
+      "wind_kn": 3.0,
+      "wind_dir_deg": 65,
+      "wind_dir": "ENE",
+      "wind_relation": "offshore",
+      "tide_ft": 3.1,
+      "tide_state": "falling",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-18",
+     "weekday": "Fri",
+     "day": "Dec 18",
+     "lead_days": 4,
+     "confidence": "low",
+     "rating": 3.9,
+     "band": "orange",
+     "label": "Poor",
+     "height_range_ft": [
+      2.1,
+      2.2
+     ],
+     "surf_range_ft": [
+      2,
+      3
+     ],
+     "peak": "2026-12-18T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 2.1,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 13.0,
+      "swell_dir_deg": 286,
+      "swell_dir": "WNW",
+      "wind_kn": 2.0,
+      "wind_dir_deg": 73,
+      "wind_dir": "ENE",
+      "wind_relation": "offshore",
+      "tide_ft": 4.1,
+      "tide_state": "falling",
+      "words": {
+       "size": "waist-high",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "High tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-19",
+     "weekday": "Sat",
+     "day": "Dec 19",
+     "lead_days": 5,
+     "confidence": "low",
+     "rating": 1.7,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      2.2,
+      2.7
+     ],
+     "surf_range_ft": [
+      2,
+      4
+     ],
+     "peak": "2026-12-19T17:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 2.7,
+      "surf_ft": [
+       3,
+       4
+      ],
+      "period_s": 10.0,
+      "swell_dir_deg": 289,
+      "swell_dir": "WNW",
+      "wind_kn": 5.0,
+      "wind_dir_deg": 303,
+      "wind_dir": "WNW",
+      "wind_relation": "onshore",
+      "tide_ft": 2.8,
+      "tide_state": "rising",
+      "words": {
+       "size": "waist-high",
+       "power": "average swell",
+       "wind": "light wind \u2014 slightly bumpy",
+       "tide": "Medium tide, coming in"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "midlength",
+      "label": "Midlength",
+      "why": "Small, soft and clean: a midlength paddles in early, glides through the flat sections and still turns."
+     }
+    },
+    {
+     "date": "2026-12-20",
+     "weekday": "Sun",
+     "day": "Dec 20",
+     "lead_days": 6,
+     "confidence": "low",
+     "rating": 1.2,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      2.2,
+      2.5
+     ],
+     "surf_range_ft": [
+      2,
+      4
+     ],
+     "peak": "2026-12-20T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 2.5,
+      "surf_ft": [
+       2,
+       4
+      ],
+      "period_s": 9.0,
+      "swell_dir_deg": 287,
+      "swell_dir": "WNW",
+      "wind_kn": 1.0,
+      "wind_dir_deg": 135,
+      "wind_dir": "SE",
+      "wind_relation": "cross",
+      "tide_ft": 5.6,
+      "tide_state": "falling",
+      "words": {
+       "size": "waist-high",
+       "power": "average swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "High tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "midlength",
+      "label": "Midlength",
+      "why": "Small, soft and clean: a midlength paddles in early, glides through the flat sections and still turns."
+     }
+    },
+    {
+     "date": "2026-12-21",
+     "weekday": "Mon",
+     "day": "Dec 21",
+     "lead_days": 7,
+     "confidence": "low",
+     "rating": 1.0,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      1.6,
+      1.8
+     ],
+     "surf_range_ft": [
+      2,
+      3
+     ],
+     "peak": "2026-12-21T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 1.8,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 8.0,
+      "swell_dir_deg": 287,
+      "swell_dir": "WNW",
+      "wind_kn": 5.0,
+      "wind_dir_deg": 216,
+      "wind_dir": "SW",
+      "wind_relation": "onshore",
+      "tide_ft": 6.3,
+      "tide_state": "rising",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "average swell",
+       "wind": "light wind \u2014 slightly bumpy",
+       "tide": "High tide, coming in"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    }
+   ],
+   "ideal": {
+    "height_ft": [
+     3.5,
+     6.5
+    ],
+    "period_min_s": 8.0,
+    "period_ideal_s": 13.0,
+    "swell_dir_deg": [
+     190,
+     315
+    ],
+    "swell_dir": [
+     "S",
+     "NW"
+    ],
+    "tide_ft": [
+     1.5,
+     4.5
+    ],
+    "wind_max_kn": 12.0
+   },
+   "benchmark": {
+    "days_per_year": {
+     "5": 127.8,
+     "6": 73.0,
+     "7": 36.6,
+     "8": 18.3,
+     "9": 7.3,
+     "10": 1.9
+    },
+    "years": 14,
+    "typical": {
+     "7": {
+      "label": "Good",
+      "size_ft": 3.5,
+      "period_s": 15.4,
+      "swell_dir": "SW",
+      "swell_dir_deg": 230,
+      "wind_kn": 5,
+      "tide_ft": 3.1,
+      "hour": 10
+     },
+     "9": {
+      "label": "Epic",
+      "size_ft": 3.9,
+      "period_s": 15.4,
+      "swell_dir": "WSW",
+      "swell_dir_deg": 249,
+      "wind_kn": 4,
+      "tide_ft": 3.1,
+      "hour": 8
+     }
+    }
+   },
+   "water": {
+    "temp_f": 70.9,
+    "source": "buoy 46224",
+    "age_minutes": 35,
+    "suit": {
+     "label": "Spring suit",
+     "hint": "Mild: a short-sleeve spring suit or a 2 mm"
+    }
+   },
+   "sun": {
+    "sunrise": "2026-12-15T06:44:00-08:00",
+    "sunset": "2026-12-15T16:43:00-08:00",
+    "last_light": "2026-12-15T16:58:00-08:00"
+   },
+   "tide_day": {
+    "date": "2026-12-15",
+    "start": "2026-12-15T05:00:00-08:00",
+    "end": "2026-12-15T18:00:00-08:00",
+    "sunrise": "2026-12-15T06:44:00-08:00",
+    "sunset": "2026-12-15T16:43:00-08:00",
+    "points": [
+     [
+      "2026-12-15T05:00:00-08:00",
+      3.08
+     ],
+     [
+      "2026-12-15T05:30:00-08:00",
+      2.98
+     ],
+     [
+      "2026-12-15T06:00:00-08:00",
+      2.92
+     ],
+     [
+      "2026-12-15T06:30:00-08:00",
+      2.9
+     ],
+     [
+      "2026-12-15T07:00:00-08:00",
+      2.92
+     ],
+     [
+      "2026-12-15T07:30:00-08:00",
+      2.99
+     ],
+     [
+      "2026-12-15T08:00:00-08:00",
+      3.1
+     ],
+     [
+      "2026-12-15T08:30:00-08:00",
+      3.24
+     ],
+     [
+      "2026-12-15T09:00:00-08:00",
+      3.4
+     ],
+     [
+      "2026-12-15T09:30:00-08:00",
+      3.57
+     ],
+     [
+      "2026-12-15T10:00:00-08:00",
+      3.73
+     ],
+     [
+      "2026-12-15T10:30:00-08:00",
+      3.88
+     ],
+     [
+      "2026-12-15T11:00:00-08:00",
+      3.99
+     ],
+     [
+      "2026-12-15T11:30:00-08:00",
+      4.06
+     ],
+     [
+      "2026-12-15T12:00:00-08:00",
+      4.08
+     ],
+     [
+      "2026-12-15T12:30:00-08:00",
+      4.04
+     ],
+     [
+      "2026-12-15T13:00:00-08:00",
+      3.93
+     ],
+     [
+      "2026-12-15T13:30:00-08:00",
+      3.75
+     ],
+     [
+      "2026-12-15T14:00:00-08:00",
+      3.51
+     ],
+     [
+      "2026-12-15T14:30:00-08:00",
+      3.23
+     ],
+     [
+      "2026-12-15T15:00:00-08:00",
+      2.91
+     ],
+     [
+      "2026-12-15T15:30:00-08:00",
+      2.56
+     ],
+     [
+      "2026-12-15T16:00:00-08:00",
+      2.21
+     ],
+     [
+      "2026-12-15T16:30:00-08:00",
+      1.86
+     ],
+     [
+      "2026-12-15T17:00:00-08:00",
+      1.54
+     ],
+     [
+      "2026-12-15T17:30:00-08:00",
+      1.26
+     ],
+     [
+      "2026-12-15T18:00:00-08:00",
+      1.02
+     ]
+    ],
+    "extremes": [
+     {
+      "time": "2026-12-15T06:31:00-08:00",
+      "ft": 2.9,
+      "type": "L"
+     },
+     {
+      "time": "2026-12-15T11:59:00-08:00",
+      "ft": 4.1,
+      "type": "H"
+     }
+    ]
+   }
+  },
+  {
+   "slug": "tourmaline",
+   "name": "Tourmaline",
+   "area": "Pacific Beach",
+   "aliases": [
+    "tourmaline surfing park",
+    "tourmaline surf park",
+    "law street"
+   ],
+   "lat": 32.8041,
+   "lon": -117.2615,
+   "notes": "Long, forgiving walls that suit longboards, though it is often small. Best on southwest swell with northeast wind; even a light onshore wind spoils it. Busy when it's on.",
+   "verdict": "FLAT",
+   "rating": 1.8,
+   "band": "red",
+   "label": "Very poor",
+   "now": {
+    "height_ft": 1.9,
+    "surf_ft": [
+     2,
+     3
+    ],
+    "period_s": 11.0,
+    "swell_dir_deg": 257.0,
+    "swell_dir": "WSW",
+    "wind_kn": 2.0,
+    "wind_dir_deg": 51,
+    "wind_dir": "NE",
+    "wind_relation": "offshore",
+    "tide_ft": 0.5,
+    "tide_state": "falling",
+    "words": {
+     "size": "small (knee-high)",
+     "power": "solid, lined-up swell",
+     "wind": "no wind \u2014 glassy and clean",
+     "tide": "Low tide, going out"
+    }
+   },
+   "secondary_swell": {
+    "height_ft": 1.5,
+    "period_s": 14.0,
+    "dir_deg": 201,
+    "dir": "SSW",
+    "in_window": true
+   },
+   "board": {
+    "key": "longboard",
+    "label": "Longboard",
+    "why": "Small waves: you want paddle power and glide to catch them."
+   },
+   "buoy": {
+    "id": "46258",
+    "age_minutes": 35,
+    "stale": false
+   },
+   "window": null,
+   "window_soon": false,
+   "timeline_label": "Tomorrow",
+   "timeline": [
+    {
+     "time": "2026-12-15T06:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.6,
+     "band": "red",
+     "gates_ok": true,
+     "height_ft": 1.6,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 5.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T07:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.5,
+     "band": "red",
+     "gates_ok": true,
+     "height_ft": 1.6,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 11.0,
+     "wind_kn": 6.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T08:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.4,
+     "band": "red",
+     "gates_ok": true,
+     "height_ft": 1.6,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 11.0,
+     "wind_kn": 4.0,
+     "tide_ft": 3.1
+    },
+    {
+     "time": "2026-12-15T09:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.3,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.5,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 11.0,
+     "wind_kn": 2.0,
+     "tide_ft": 3.4
+    },
+    {
+     "time": "2026-12-15T10:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.4,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.5,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 11.0,
+     "wind_kn": 0.0,
+     "tide_ft": 3.7
+    },
+    {
+     "time": "2026-12-15T11:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.3,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.4,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 12.0,
+     "wind_kn": 3.0,
+     "tide_ft": 4.0
+    },
+    {
+     "time": "2026-12-15T12:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.4,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.4,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 13.0,
+     "wind_kn": 4.0,
+     "tide_ft": 4.1
+    },
+    {
+     "time": "2026-12-15T13:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.4,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.3,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 14.0,
+     "wind_kn": 5.0,
+     "tide_ft": 3.9
+    },
+    {
+     "time": "2026-12-15T14:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.4,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.4,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 13.0,
+     "wind_kn": 6.0,
+     "tide_ft": 3.5
+    },
+    {
+     "time": "2026-12-15T15:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.5,
+     "band": "red",
+     "gates_ok": true,
+     "height_ft": 1.5,
+     "surf_ft": [
+      1,
+      2
+     ],
+     "period_s": 12.0,
+     "wind_kn": 5.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T16:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.4,
+     "band": "red",
+     "gates_ok": true,
+     "height_ft": 1.6,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 6.0,
+     "tide_ft": 2.2
+    }
+   ],
+   "outlook": [
+    {
+     "date": "2026-12-15",
+     "weekday": "Tue",
+     "day": "Dec 15",
+     "lead_days": 1,
+     "confidence": "high",
+     "rating": 1.6,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      1.3,
+      1.6
+     ],
+     "surf_range_ft": [
+      1,
+      3
+     ],
+     "peak": "2026-12-15T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 1.6,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 12.0,
+      "swell_dir_deg": 224,
+      "swell_dir": "SW",
+      "wind_kn": 5.0,
+      "wind_dir_deg": 76,
+      "wind_dir": "ENE",
+      "wind_relation": "offshore",
+      "tide_ft": 2.9,
+      "tide_state": "falling",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "solid, lined-up swell",
+       "wind": "offshore wind \u2014 grooming the waves clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-16",
+     "weekday": "Wed",
+     "day": "Dec 16",
+     "lead_days": 2,
+     "confidence": "medium",
+     "rating": 1.9,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      1.6,
+      1.8
+     ],
+     "surf_range_ft": [
+      2,
+      3
+     ],
+     "peak": "2026-12-16T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 1.7,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 14.0,
+      "swell_dir_deg": 228,
+      "swell_dir": "SW",
+      "wind_kn": 5.0,
+      "wind_dir_deg": 53,
+      "wind_dir": "NE",
+      "wind_relation": "offshore",
+      "tide_ft": 3.1,
+      "tide_state": "falling",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "powerful long-period swell",
+       "wind": "offshore wind \u2014 grooming the waves clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-17",
+     "weekday": "Thu",
+     "day": "Dec 17",
+     "lead_days": 3,
+     "confidence": "medium",
+     "rating": 4.9,
+     "band": "orange",
+     "label": "Mediocre",
+     "height_range_ft": [
+      1.9,
+      2.1
+     ],
+     "surf_range_ft": [
+      2,
+      3
+     ],
+     "peak": "2026-12-17T07:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 2.0,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 13.0,
+      "swell_dir_deg": 198,
+      "swell_dir": "SSW",
+      "wind_kn": 3.0,
+      "wind_dir_deg": 40,
+      "wind_dir": "NE",
+      "wind_relation": "offshore",
+      "tide_ft": 3.1,
+      "tide_state": "falling",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "powerful long-period swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-18",
+     "weekday": "Fri",
+     "day": "Dec 18",
+     "lead_days": 4,
+     "confidence": "low",
+     "rating": 8.8,
+     "band": "green",
+     "label": "Excellent",
+     "height_range_ft": [
+      2.8,
+      3.5
+     ],
+     "surf_range_ft": [
+      3,
+      5
+     ],
+     "peak": "2026-12-18T08:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 3.0,
+      "surf_ft": [
+       3,
+       4
+      ],
+      "period_s": 15.0,
+      "swell_dir_deg": 282,
+      "swell_dir": "WNW",
+      "wind_kn": 2.0,
+      "wind_dir_deg": 53,
+      "wind_dir": "NE",
+      "wind_relation": "offshore",
+      "tide_ft": 2.8,
+      "tide_state": "falling",
+      "words": {
+       "size": "chest-high",
+       "power": "powerful long-period swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": {
+      "day": null,
+      "start": "2026-12-18T06:00:00-08:00",
+      "end": "2026-12-18T09:00:00-08:00",
+      "peak": "2026-12-18T08:00:00-08:00",
+      "peak_rating": 8.8
+     },
+     "board": {
+      "key": "shortboard",
+      "label": "Shortboard",
+      "why": "Small but long-period and clean: these waves have more punch than they look."
+     }
+    },
+    {
+     "date": "2026-12-19",
+     "weekday": "Sat",
+     "day": "Dec 19",
+     "lead_days": 5,
+     "confidence": "low",
+     "rating": 4.5,
+     "band": "orange",
+     "label": "Mediocre",
+     "height_range_ft": [
+      3.1,
+      3.4
+     ],
+     "surf_range_ft": [
+      3,
+      5
+     ],
+     "peak": "2026-12-19T07:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 3.4,
+      "surf_ft": [
+       3,
+       5
+      ],
+      "period_s": 11.0,
+      "swell_dir_deg": 282,
+      "swell_dir": "WNW",
+      "wind_kn": 3.0,
+      "wind_dir_deg": 48,
+      "wind_dir": "NE",
+      "wind_relation": "offshore",
+      "tide_ft": 4.2,
+      "tide_state": "falling",
+      "words": {
+       "size": "chest-high",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "High tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "midlength",
+      "label": "Midlength",
+      "why": "Small, soft and clean: a midlength paddles in early, glides through the flat sections and still turns."
+     }
+    },
+    {
+     "date": "2026-12-20",
+     "weekday": "Sun",
+     "day": "Dec 20",
+     "lead_days": 6,
+     "confidence": "low",
+     "rating": 4.1,
+     "band": "orange",
+     "label": "Mediocre",
+     "height_range_ft": [
+      2.6,
+      3.2
+     ],
+     "surf_range_ft": [
+      2,
+      5
+     ],
+     "peak": "2026-12-20T08:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 3.1,
+      "surf_ft": [
+       3,
+       4
+      ],
+      "period_s": 12.0,
+      "swell_dir_deg": 286,
+      "swell_dir": "WNW",
+      "wind_kn": 2.0,
+      "wind_dir_deg": 113,
+      "wind_dir": "ESE",
+      "wind_relation": "cross",
+      "tide_ft": 4.1,
+      "tide_state": "falling",
+      "words": {
+       "size": "chest-high",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "High tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "midlength",
+      "label": "Midlength",
+      "why": "Small, soft and clean: a midlength paddles in early, glides through the flat sections and still turns."
+     }
+    },
+    {
+     "date": "2026-12-21",
+     "weekday": "Mon",
+     "day": "Dec 21",
+     "lead_days": 7,
+     "confidence": "low",
+     "rating": 1.7,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      2.0,
+      2.4
+     ],
+     "surf_range_ft": [
+      2,
+      3
+     ],
+     "peak": "2026-12-21T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 2.4,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 11.0,
+      "swell_dir_deg": 286,
+      "swell_dir": "WNW",
+      "wind_kn": 7.0,
+      "wind_dir_deg": 238,
+      "wind_dir": "WSW",
+      "wind_relation": "onshore",
+      "tide_ft": 6.3,
+      "tide_state": "rising",
+      "words": {
+       "size": "waist-high",
+       "power": "solid, lined-up swell",
+       "wind": "light wind \u2014 slightly bumpy",
+       "tide": "High tide, coming in"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    }
+   ],
+   "ideal": {
+    "height_ft": [
+     2.0,
+     4.5
+    ],
+    "period_min_s": 8.0,
+    "period_ideal_s": 13.0,
+    "swell_dir_deg": [
+     200,
+     310
+    ],
+    "swell_dir": [
+     "SSW",
+     "NW"
+    ],
+    "tide_ft": [
+     1.5,
+     4.5
+    ],
+    "wind_max_kn": 12.0
+   },
+   "benchmark": {
+    "days_per_year": {
+     "5": 127.8,
+     "6": 73.0,
+     "7": 36.6,
+     "8": 18.3,
+     "9": 7.3,
+     "10": 1.9
+    },
+    "years": 13,
+    "typical": {
+     "7": {
+      "label": "Good",
+      "size_ft": 2.9,
+      "period_s": 15.4,
+      "swell_dir": "W",
+      "swell_dir_deg": 260,
+      "wind_kn": 3,
+      "tide_ft": 3.1,
+      "hour": 7
+     },
+     "9": {
+      "label": "Epic",
+      "size_ft": 3.2,
+      "period_s": 16.7,
+      "swell_dir": "W",
+      "swell_dir_deg": 263,
+      "wind_kn": 3,
+      "tide_ft": 2.9,
+      "hour": 7
+     }
+    }
+   },
+   "water": {
+    "temp_f": 70.9,
+    "source": "buoy 46258",
+    "age_minutes": 35,
+    "suit": {
+     "label": "Spring suit",
+     "hint": "Mild: a short-sleeve spring suit or a 2 mm"
+    }
+   },
+   "sun": {
+    "sunrise": "2026-12-15T06:43:00-08:00",
+    "sunset": "2026-12-15T16:44:00-08:00",
+    "last_light": "2026-12-15T16:59:00-08:00"
+   },
+   "tide_day": {
+    "date": "2026-12-15",
+    "start": "2026-12-15T05:00:00-08:00",
+    "end": "2026-12-15T18:00:00-08:00",
+    "sunrise": "2026-12-15T06:43:00-08:00",
+    "sunset": "2026-12-15T16:44:00-08:00",
+    "points": [
+     [
+      "2026-12-15T05:00:00-08:00",
+      3.08
+     ],
+     [
+      "2026-12-15T05:30:00-08:00",
+      2.98
+     ],
+     [
+      "2026-12-15T06:00:00-08:00",
+      2.92
+     ],
+     [
+      "2026-12-15T06:30:00-08:00",
+      2.9
+     ],
+     [
+      "2026-12-15T07:00:00-08:00",
+      2.92
+     ],
+     [
+      "2026-12-15T07:30:00-08:00",
+      2.99
+     ],
+     [
+      "2026-12-15T08:00:00-08:00",
+      3.1
+     ],
+     [
+      "2026-12-15T08:30:00-08:00",
+      3.24
+     ],
+     [
+      "2026-12-15T09:00:00-08:00",
+      3.4
+     ],
+     [
+      "2026-12-15T09:30:00-08:00",
+      3.57
+     ],
+     [
+      "2026-12-15T10:00:00-08:00",
+      3.73
+     ],
+     [
+      "2026-12-15T10:30:00-08:00",
+      3.88
+     ],
+     [
+      "2026-12-15T11:00:00-08:00",
+      3.99
+     ],
+     [
+      "2026-12-15T11:30:00-08:00",
+      4.06
+     ],
+     [
+      "2026-12-15T12:00:00-08:00",
+      4.08
+     ],
+     [
+      "2026-12-15T12:30:00-08:00",
+      4.04
+     ],
+     [
+      "2026-12-15T13:00:00-08:00",
+      3.93
+     ],
+     [
+      "2026-12-15T13:30:00-08:00",
+      3.75
+     ],
+     [
+      "2026-12-15T14:00:00-08:00",
+      3.51
+     ],
+     [
+      "2026-12-15T14:30:00-08:00",
+      3.23
+     ],
+     [
+      "2026-12-15T15:00:00-08:00",
+      2.91
+     ],
+     [
+      "2026-12-15T15:30:00-08:00",
+      2.56
+     ],
+     [
+      "2026-12-15T16:00:00-08:00",
+      2.21
+     ],
+     [
+      "2026-12-15T16:30:00-08:00",
+      1.86
+     ],
+     [
+      "2026-12-15T17:00:00-08:00",
+      1.54
+     ],
+     [
+      "2026-12-15T17:30:00-08:00",
+      1.26
+     ],
+     [
+      "2026-12-15T18:00:00-08:00",
+      1.02
+     ]
+    ],
+    "extremes": [
+     {
+      "time": "2026-12-15T06:31:00-08:00",
+      "ft": 2.9,
+      "type": "L"
+     },
+     {
+      "time": "2026-12-15T11:59:00-08:00",
+      "ft": 4.1,
+      "type": "H"
+     }
+    ]
+   }
+  },
+  {
+   "slug": "coronado",
+   "name": "Coronado",
+   "area": "Coronado",
+   "aliases": [
+    "coronado beach",
+    "hotel del",
+    "central beach"
+   ],
+   "lat": 32.6832,
+   "lon": -117.188,
+   "notes": "Gentle, forgiving beach break that is rarely crowded and works best on south and southwest swell. Point Loma shelters it from northwest swell. Outlet near the Navy base is a punchy shorebreak that picks up summer south swell.",
+   "verdict": "FLAT",
+   "rating": 1.6,
+   "band": "red",
+   "label": "Very poor",
+   "now": {
+    "height_ft": 2.3,
+    "surf_ft": [
+     2,
+     3
+    ],
+    "period_s": 12.0,
+    "swell_dir_deg": 270.0,
+    "swell_dir": "W",
+    "wind_kn": 4.0,
+    "wind_dir_deg": 2,
+    "wind_dir": "N",
+    "wind_relation": "onshore",
+    "tide_ft": 0.5,
+    "tide_state": "falling",
+    "words": {
+     "size": "waist-high",
+     "power": "solid, lined-up swell",
+     "wind": "no wind \u2014 glassy and clean",
+     "tide": "Low tide, going out"
+    }
+   },
+   "secondary_swell": {
+    "height_ft": 1.4,
+    "period_s": 14.0,
+    "dir_deg": 199,
+    "dir": "SSW",
+    "in_window": true
+   },
+   "board": {
+    "key": "longboard",
+    "label": "Longboard",
+    "why": "Small waves: you want paddle power and glide to catch them."
+   },
+   "buoy": {
+    "id": "46232",
+    "age_minutes": 35,
+    "stale": false
+   },
+   "window": null,
+   "window_soon": false,
+   "timeline_label": "Tomorrow",
+   "timeline": [
+    {
+     "time": "2026-12-15T06:00:00-08:00",
+     "label": "Very poor",
+     "rating": 2.0,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 2.0,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 5.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T07:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.9,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.9,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 4.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T08:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.9,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.9,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 3.0,
+     "tide_ft": 3.1
+    },
+    {
+     "time": "2026-12-15T09:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.8,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.9,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 3.0,
+     "tide_ft": 3.4
+    },
+    {
+     "time": "2026-12-15T10:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.8,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.9,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 2.0,
+     "tide_ft": 3.7
+    },
+    {
+     "time": "2026-12-15T11:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.8,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.9,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 12.0,
+     "wind_kn": 1.0,
+     "tide_ft": 4.0
+    },
+    {
+     "time": "2026-12-15T12:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.8,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.7,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 13.0,
+     "wind_kn": 4.0,
+     "tide_ft": 4.1
+    },
+    {
+     "time": "2026-12-15T13:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.9,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.6,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 14.0,
+     "wind_kn": 6.0,
+     "tide_ft": 3.9
+    },
+    {
+     "time": "2026-12-15T14:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.8,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.7,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 13.0,
+     "wind_kn": 7.0,
+     "tide_ft": 3.5
+    },
+    {
+     "time": "2026-12-15T15:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.9,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.7,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 13.0,
+     "wind_kn": 6.0,
+     "tide_ft": 2.9
+    },
+    {
+     "time": "2026-12-15T16:00:00-08:00",
+     "label": "Very poor",
+     "rating": 1.9,
+     "band": "red",
+     "gates_ok": false,
+     "height_ft": 1.8,
+     "surf_ft": [
+      2,
+      3
+     ],
+     "period_s": 13.0,
+     "wind_kn": 6.0,
+     "tide_ft": 2.2
+    }
+   ],
+   "outlook": [
+    {
+     "date": "2026-12-15",
+     "weekday": "Tue",
+     "day": "Dec 15",
+     "lead_days": 1,
+     "confidence": "high",
+     "rating": 2.0,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      1.6,
+      2.0
+     ],
+     "surf_range_ft": [
+      2,
+      3
+     ],
+     "peak": "2026-12-15T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 2.0,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 12.0,
+      "swell_dir_deg": 203,
+      "swell_dir": "SSW",
+      "wind_kn": 5.0,
+      "wind_dir_deg": 92,
+      "wind_dir": "E",
+      "wind_relation": "offshore",
+      "tide_ft": 2.9,
+      "tide_state": "falling",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "solid, lined-up swell",
+       "wind": "offshore wind \u2014 grooming the waves clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-16",
+     "weekday": "Wed",
+     "day": "Dec 16",
+     "lead_days": 2,
+     "confidence": "medium",
+     "rating": 2.2,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      1.8,
+      2.0
+     ],
+     "surf_range_ft": [
+      2,
+      3
+     ],
+     "peak": "2026-12-16T10:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 1.8,
+      "surf_ft": [
+       2,
+       3
+      ],
+      "period_s": 16.0,
+      "swell_dir_deg": 198,
+      "swell_dir": "SSW",
+      "wind_kn": 1.0,
+      "wind_dir_deg": 78,
+      "wind_dir": "ENE",
+      "wind_relation": "offshore",
+      "tide_ft": 2.9,
+      "tide_state": "rising",
+      "words": {
+       "size": "small (knee-high)",
+       "power": "powerful long-period swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, coming in"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "longboard",
+      "label": "Longboard",
+      "why": "Small waves: you want paddle power and glide to catch them."
+     }
+    },
+    {
+     "date": "2026-12-17",
+     "weekday": "Thu",
+     "day": "Dec 17",
+     "lead_days": 3,
+     "confidence": "medium",
+     "rating": 7.8,
+     "band": "green",
+     "label": "Good",
+     "height_range_ft": [
+      2.2,
+      2.7
+     ],
+     "surf_range_ft": [
+      2,
+      4
+     ],
+     "peak": "2026-12-17T07:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 2.5,
+      "surf_ft": [
+       2,
+       4
+      ],
+      "period_s": 13.0,
+      "swell_dir_deg": 217,
+      "swell_dir": "SW",
+      "wind_kn": 3.0,
+      "wind_dir_deg": 40,
+      "wind_dir": "NE",
+      "wind_relation": "offshore",
+      "tide_ft": 3.1,
+      "tide_state": "falling",
+      "words": {
+       "size": "waist-high",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": {
+      "day": null,
+      "start": "2026-12-17T07:00:00-08:00",
+      "end": "2026-12-17T09:00:00-08:00",
+      "peak": "2026-12-17T07:00:00-08:00",
+      "peak_rating": 7.8
+     },
+     "board": {
+      "key": "midlength",
+      "label": "Midlength",
+      "why": "Small, soft and clean: a midlength paddles in early, glides through the flat sections and still turns."
+     }
+    },
+    {
+     "date": "2026-12-18",
+     "weekday": "Fri",
+     "day": "Dec 18",
+     "lead_days": 4,
+     "confidence": "low",
+     "rating": 6.9,
+     "band": "yellow",
+     "label": "Decent",
+     "height_range_ft": [
+      3.9,
+      5.0
+     ],
+     "surf_range_ft": [
+      4,
+      7
+     ],
+     "peak": "2026-12-18T07:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 4.1,
+      "surf_ft": [
+       4,
+       6
+      ],
+      "period_s": 16.0,
+      "swell_dir_deg": 282,
+      "swell_dir": "WNW",
+      "wind_kn": 2.0,
+      "wind_dir_deg": 41,
+      "wind_dir": "NE",
+      "wind_relation": "offshore",
+      "tide_ft": 3.5,
+      "tide_state": "falling",
+      "words": {
+       "size": "shoulder- to head-high",
+       "power": "powerful long-period swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "Medium tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "performance",
+      "label": "Performance board",
+      "why": "Chest-high-plus, long-period and clean: the kind of wave a performance board rewards."
+     }
+    },
+    {
+     "date": "2026-12-19",
+     "weekday": "Sat",
+     "day": "Dec 19",
+     "lead_days": 5,
+     "confidence": "low",
+     "rating": 4.1,
+     "band": "orange",
+     "label": "Mediocre",
+     "height_range_ft": [
+      3.5,
+      4.2
+     ],
+     "surf_range_ft": [
+      3,
+      6
+     ],
+     "peak": "2026-12-19T07:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 4.1,
+      "surf_ft": [
+       4,
+       6
+      ],
+      "period_s": 12.0,
+      "swell_dir_deg": 281,
+      "swell_dir": "W",
+      "wind_kn": 3.0,
+      "wind_dir_deg": 48,
+      "wind_dir": "NE",
+      "wind_relation": "offshore",
+      "tide_ft": 4.2,
+      "tide_state": "falling",
+      "words": {
+       "size": "shoulder- to head-high",
+       "power": "solid, lined-up swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "High tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "performance",
+      "label": "Performance board",
+      "why": "Chest-high-plus, long-period and clean: the kind of wave a performance board rewards."
+     }
+    },
+    {
+     "date": "2026-12-20",
+     "weekday": "Sun",
+     "day": "Dec 20",
+     "lead_days": 6,
+     "confidence": "low",
+     "rating": 4.7,
+     "band": "orange",
+     "label": "Mediocre",
+     "height_range_ft": [
+      3.0,
+      3.8
+     ],
+     "surf_range_ft": [
+      3,
+      5
+     ],
+     "peak": "2026-12-20T08:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 3.7,
+      "surf_ft": [
+       4,
+       5
+      ],
+      "period_s": 13.0,
+      "swell_dir_deg": 283,
+      "swell_dir": "WNW",
+      "wind_kn": 2.0,
+      "wind_dir_deg": 113,
+      "wind_dir": "ESE",
+      "wind_relation": "cross",
+      "tide_ft": 4.1,
+      "tide_state": "falling",
+      "words": {
+       "size": "chest-high",
+       "power": "powerful long-period swell",
+       "wind": "no wind \u2014 glassy and clean",
+       "tide": "High tide, going out"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "shortboard",
+      "label": "Shortboard",
+      "why": "Solid, workable waves: a standard shortboard is the right tool."
+     }
+    },
+    {
+     "date": "2026-12-21",
+     "weekday": "Mon",
+     "day": "Dec 21",
+     "lead_days": 7,
+     "confidence": "low",
+     "rating": 2.3,
+     "band": "red",
+     "label": "Very poor",
+     "height_range_ft": [
+      2.6,
+      3.0
+     ],
+     "surf_range_ft": [
+      2,
+      4
+     ],
+     "peak": "2026-12-21T06:00:00-08:00",
+     "peak_conditions": {
+      "height_ft": 3.0,
+      "surf_ft": [
+       3,
+       4
+      ],
+      "period_s": 12.0,
+      "swell_dir_deg": 284,
+      "swell_dir": "WNW",
+      "wind_kn": 7.0,
+      "wind_dir_deg": 238,
+      "wind_dir": "WSW",
+      "wind_relation": "onshore",
+      "tide_ft": 6.3,
+      "tide_state": "rising",
+      "words": {
+       "size": "chest-high",
+       "power": "solid, lined-up swell",
+       "wind": "light wind \u2014 slightly bumpy",
+       "tide": "High tide, coming in"
+      }
+     },
+     "window": null,
+     "board": {
+      "key": "midlength",
+      "label": "Midlength",
+      "why": "Small, soft and clean: a midlength paddles in early, glides through the flat sections and still turns."
+     }
+    }
+   ],
+   "ideal": {
+    "height_ft": [
+     2.5,
+     5.0
+    ],
+    "period_min_s": 8.0,
+    "period_ideal_s": 13.0,
+    "swell_dir_deg": [
+     190,
+     260
+    ],
+    "swell_dir": [
+     "S",
+     "W"
+    ],
+    "tide_ft": [
+     1,
+     4
+    ],
+    "wind_max_kn": 12.0
+   },
+   "benchmark": {
+    "days_per_year": {
+     "5": 127.8,
+     "6": 73.2,
+     "7": 36.6,
+     "8": 18.3,
+     "9": 7.3,
+     "10": 1.9
+    },
+    "years": 13,
+    "typical": {
+     "7": {
+      "label": "Good",
+      "size_ft": 3.2,
+      "period_s": 16.7,
+      "swell_dir": "SW",
+      "swell_dir_deg": 224,
+      "wind_kn": 3,
+      "tide_ft": 2.7,
+      "hour": 7
+     },
+     "9": {
+      "label": "Epic",
+      "size_ft": 3.4,
+      "period_s": 16.7,
+      "swell_dir": "SW",
+      "swell_dir_deg": 222,
+      "wind_kn": 3,
+      "tide_ft": 2.6,
+      "hour": 7
+     }
+    }
+   },
+   "water": {
+    "temp_f": 70.5,
+    "source": "buoy 46232",
+    "age_minutes": 35,
+    "suit": {
+     "label": "Spring suit",
+     "hint": "Mild: a short-sleeve spring suit or a 2 mm"
+    }
+   },
+   "sun": {
+    "sunrise": "2026-12-15T06:43:00-08:00",
+    "sunset": "2026-12-15T16:44:00-08:00",
+    "last_light": "2026-12-15T16:59:00-08:00"
+   },
+   "tide_day": {
+    "date": "2026-12-15",
+    "start": "2026-12-15T05:00:00-08:00",
+    "end": "2026-12-15T18:00:00-08:00",
+    "sunrise": "2026-12-15T06:43:00-08:00",
+    "sunset": "2026-12-15T16:44:00-08:00",
+    "points": [
+     [
+      "2026-12-15T05:00:00-08:00",
+      3.08
+     ],
+     [
+      "2026-12-15T05:30:00-08:00",
+      2.98
+     ],
+     [
+      "2026-12-15T06:00:00-08:00",
+      2.92
+     ],
+     [
+      "2026-12-15T06:30:00-08:00",
+      2.9
+     ],
+     [
+      "2026-12-15T07:00:00-08:00",
+      2.92
+     ],
+     [
+      "2026-12-15T07:30:00-08:00",
+      2.99
+     ],
+     [
+      "2026-12-15T08:00:00-08:00",
+      3.1
+     ],
+     [
+      "2026-12-15T08:30:00-08:00",
+      3.24
+     ],
+     [
+      "2026-12-15T09:00:00-08:00",
+      3.4
+     ],
+     [
+      "2026-12-15T09:30:00-08:00",
+      3.57
+     ],
+     [
+      "2026-12-15T10:00:00-08:00",
+      3.73
+     ],
+     [
+      "2026-12-15T10:30:00-08:00",
+      3.88
+     ],
+     [
+      "2026-12-15T11:00:00-08:00",
+      3.99
+     ],
+     [
+      "2026-12-15T11:30:00-08:00",
+      4.06
+     ],
+     [
+      "2026-12-15T12:00:00-08:00",
+      4.08
+     ],
+     [
+      "2026-12-15T12:30:00-08:00",
+      4.04
+     ],
+     [
+      "2026-12-15T13:00:00-08:00",
+      3.93
+     ],
+     [
+      "2026-12-15T13:30:00-08:00",
+      3.75
+     ],
+     [
+      "2026-12-15T14:00:00-08:00",
+      3.51
+     ],
+     [
+      "2026-12-15T14:30:00-08:00",
+      3.23
+     ],
+     [
+      "2026-12-15T15:00:00-08:00",
+      2.91
+     ],
+     [
+      "2026-12-15T15:30:00-08:00",
+      2.56
+     ],
+     [
+      "2026-12-15T16:00:00-08:00",
+      2.21
+     ],
+     [
+      "2026-12-15T16:30:00-08:00",
+      1.86
+     ],
+     [
+      "2026-12-15T17:00:00-08:00",
+      1.54
+     ],
+     [
+      "2026-12-15T17:30:00-08:00",
+      1.26
+     ],
+     [
+      "2026-12-15T18:00:00-08:00",
+      1.02
+     ]
+    ],
+    "extremes": [
+     {
+      "time": "2026-12-15T06:31:00-08:00",
+      "ft": 2.9,
+      "type": "L"
+     },
+     {
+      "time": "2026-12-15T11:59:00-08:00",
+      "ft": 4.1,
+      "type": "H"
+     }
+    ]
+   }
+  }
+ ]
+}

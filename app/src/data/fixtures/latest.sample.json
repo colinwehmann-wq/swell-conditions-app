@@ -1197,11 +1197,6 @@
       "type": "H"
      }
     ]
-   },
-   "ntfy": {
-    "topic": "swellcheck-nc-swamis-ed10f8",
-    "app_url": "ntfy://ntfy.sh/swellcheck-nc-swamis-ed10f8",
-    "web_url": "https://ntfy.sh/swellcheck-nc-swamis-ed10f8"
    }
   },
   {
@@ -1962,11 +1957,6 @@
       "type": "H"
      }
     ]
-   },
-   "ntfy": {
-    "topic": "swellcheck-nc-tourmaline-ed10f8",
-    "app_url": "ntfy://ntfy.sh/swellcheck-nc-tourmaline-ed10f8",
-    "web_url": "https://ntfy.sh/swellcheck-nc-tourmaline-ed10f8"
    }
   },
   {
@@ -2727,11 +2717,6 @@
       "type": "H"
      }
     ]
-   },
-   "ntfy": {
-    "topic": "swellcheck-nc-coronado-ed10f8",
-    "app_url": "ntfy://ntfy.sh/swellcheck-nc-coronado-ed10f8",
-    "web_url": "https://ntfy.sh/swellcheck-nc-coronado-ed10f8"
    }
   }
  ]

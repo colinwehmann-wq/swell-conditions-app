@@ -30,7 +30,8 @@ OUTLOOK_DAYS = 7
 # Visitors subscribe to a public ntfy topic per spot. ntfy topics are not
 # password-protected, so anyone who knows the name can read *and post* — the random
 # suffix just keeps names from colliding with other people's topics.
-SITE_URL = "https://colinwehmann-wq.github.io/swell-conditions-app"
+# No trailing slash and no sub-folder: the site is served from the root of its own domain.
+SITE_URL = "https://swellpeak.app"
 # Where the profile service (worker/) lives. The address is public; reading every profile needs a key.
 PROFILES_API = "https://swell-profiles.swellcheck.workers.dev"
 

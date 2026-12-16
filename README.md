@@ -1,7 +1,7 @@
 # Swellpeak
 
-(Formerly Swell Check, and before that the Swell Conditions App. The repository and the web address still use
-the old name, `swell-conditions-app`, until the site moves to its own domain.)
+(Formerly Swell Check, and before that the Swell Conditions App. The site lives at <https://swellpeak.app>; the
+repository keeps the old name, `swell-conditions-app`, and the old `github.io` address redirects to the new one.)
 
 A surf-alert system for San Diego County. It pulls live data from NOAA
 buoys, tide predictions, and a wind/wave forecast, scores 28 breaks against
@@ -149,7 +149,7 @@ person's snooze token from it. Your own digest and break alerts (the owner's pri
 
 Each break's page ends with "How was it?": one tap for better than rated, about right or worse than rated, with the rating
 that was showing recorded alongside. That is how the ratings get checked against real sessions. There is also a general
-[Send feedback](https://colinwehmann-wq.github.io/swell-conditions-app/feedback/) page. Both go to the profile service, and a
+[Send feedback](https://swellpeak.app/feedback/) page. Both go to the profile service, and a
 half-hourly job forwards anything new to the owner's phone.
 
 ## On each break's page
@@ -161,7 +161,7 @@ graph** with the highs and lows, the daylight hours shaded and a marker for now.
 
 ## The map
 
-[`/map/`](https://colinwehmann-wq.github.io/swell-conditions-app/map/) shows every break as a pin with its rating; tap one for its
+[`/map/`](https://swellpeak.app/map/) shows every break as a pin with its rating; tap one for its
 photo, conditions and best window. It is a satellite view (with a plain map option) built on
 [Leaflet](https://leafletjs.com), stored unmodified in [`sitegen/assets/vendor/leaflet/`](sitegen/assets/vendor/leaflet/SOURCE.txt) with
 its checksums, and the U.S. Geological Survey's The National Map tiles, which are free and need no key. (The popular CARTO and

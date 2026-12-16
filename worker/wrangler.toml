@@ -13,8 +13,9 @@ compatibility_date = "2025-10-01"
 binding = "PROFILES"
 
 [vars]
-# Sites allowed to call the API from a browser (the live site, and a local preview).
-ALLOWED_ORIGINS = "https://colinwehmann-wq.github.io,http://localhost:8000,http://localhost:8766"
+# Sites allowed to call the API from a browser: the live site, the old github.io address (kept for at least
+# 30 days after the move so both work), and a local preview. Take out the old one only after that.
+ALLOWED_ORIGINS = "https://swellpeak.app,https://colinwehmann-wq.github.io,http://localhost:8000,http://localhost:8766"
 # New profiles one address can make per hour.
 CREATE_LIMIT_PER_HOUR = "10"
 

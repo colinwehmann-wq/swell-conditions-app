@@ -50,7 +50,7 @@ export function snoozeLabel(date) {
   return `${got.weekday} ${got.hour}:${got.minute} ${String(got.dayPeriod).toUpperCase()}`;
 }
 
-export const SITE_URL = "https://colinwehmann-wq.github.io/swell-conditions-app";
+export const SITE_URL = "https://swellpeak.app";
 
 export const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

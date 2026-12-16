@@ -151,7 +151,7 @@ equally good alternative if you prefer it.
   - [ ] Snooze and Undo as notification buttons, plus a confirmation message, as the ntfy version does. (me)
 - [ ] **My alerts in the app**, including busy times (the FOMO guard) and snooze status, using the existing profile
       service. (me) **Read and resume are built** (see "Bring an existing profile" below). Still to do: changing the
-      breaks, conditions and busy times from inside the app, and creating a profile there.
+      breaks, conditions and busy times from inside the app (planned in [PROFILE_EDITING_PLAN.md](PROFILE_EDITING_PLAN.md), waiting for your decisions), and creating a profile there.
 - [ ] **Sign-in is not needed.** The anonymous profile keeps working. Store its private key in the phone's secure
       storage, not in plain files. (me) **Built 2026-12-16** (branch `profile-import`): the link is kept in the
       iPhone Keychain (Android Keystore) through `expo-secure-store` 58.0.4, readable only while the phone is unlocked

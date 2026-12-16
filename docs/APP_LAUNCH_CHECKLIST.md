@@ -51,8 +51,10 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
       repository and web address (`swell-conditions-app`), the profile service address, and the public ntfy channel
       names, because changing them would break existing links, installs and subscriptions. Move the address once the
       Swellpeak domain is secured, with a redirect from the old one.
-- [ ] **Domain name.** (you) Needed for a support page, privacy policy and a clean web address. A custom domain also lets
-      the site move off `github.io` later.
+- [x] **Domain name.** (you) `swellpeak.app` was registered at Cloudflare on 2026-12-16 for one year (paid through
+      2027-12-16; turn on auto-renew). Needed for a support page, privacy policy and a clean web address.
+      `swellpeak.com` belongs to someone else and expires 2027-01-04; a release would come around mid to late March
+      2027 at the earliest and is not to be counted on. Moving the site onto it: `docs/CUSTOM_DOMAIN_PLAN.md`.
 - [ ] **Support email address.** (you) Both stores require a way for users to reach you. Use a dedicated address, not
       your personal one.
 - [ ] **Apple Developer Program.** (you) The membership is $99 a year for individuals and organizations (**verify** the

@@ -27,8 +27,9 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
 - **Next, and it gates most of the rest (you):** the Apple Developer and Google Play accounts and a support email.
   Push alerts need a real build, which needs the Apple account, and Google's closed-test clock only starts after
   its account exists.
-- **Can be built now without accounts (me):** the app icon and splash, My alerts and "bring an existing profile
-  into the app", the "update required" switch, and deep links.
+- **Can be built now without accounts (me):** the app icon and splash (done), My alerts and "bring an existing profile
+  into the app" (a first version is built: paste the private link, see the profile, end a snooze; waiting for you to
+  try it with your own profile), the "update required" switch, and deep links.
 - **Still open on the name:** a search for spelling variants, the lawyer review, and `swellpeak.com`.
 
 ## Phase 0: decisions to make first
@@ -134,8 +135,9 @@ equally good alternative if you prefer it.
 - [x] **Create the app project** and connect it to `data/latest.json` for all forecast data. (me) Done 2026-12-14
       (Expo SDK 58, TypeScript, Expo Router) and merged. It reads the published file and tolerates missing or odd
       fields; 21 tests cover the data layer. Plan: [APP_PROTOTYPE_PLAN.md](APP_PROTOTYPE_PLAN.md).
-- [ ] **Build the screens** from Phase 2. (me) Today, Break and About are built. Still to build: My alerts, and the
-      app icon and design polish above.
+- [ ] **Build the screens** from Phase 2. (me) Today, Break, About and a first My alerts screen are built. My alerts
+      shows a profile brought in with its private link (breaks, ideal conditions, busy times, snooze) and ends a
+      snooze; editing a profile is still done on the website. Still to do: editing in the app, and design polish.
 - [x] **Offline and error states.** (me) Done 2026-12-14: the last good data is kept on the phone, shown at once on
       the next open, and a notice says so when it cannot refresh. Tested in code, and on your iPhone only for the
       failed-refresh notice; the saved-copy path needs a standalone build to test for real.
@@ -148,9 +150,12 @@ equally good alternative if you prefer it.
         GitHub secrets. (me; you paste the secret)
   - [ ] Snooze and Undo as notification buttons, plus a confirmation message, as the ntfy version does. (me)
 - [ ] **My alerts in the app**, including busy times (the FOMO guard) and snooze status, using the existing profile
-      service. (me)
+      service. (me) **Read and resume are built** (see "Bring an existing profile" below). Still to do: changing the
+      breaks, conditions and busy times from inside the app, and creating a profile there.
 - [ ] **Sign-in is not needed.** The anonymous profile keeps working. Store its private key in the phone's secure
-      storage, not in plain files. (me)
+      storage, not in plain files. (me) **Not done yet:** the prototype keeps the profile id in the app's own private
+      storage (AsyncStorage), which is not the phone's Keychain. Moving it to `expo-secure-store` is a small change
+      behind one file (`app/src/data/profile-store.ts`) but needs a new package, so it waits for your OK.
 - [ ] **Deep links** so a notification opens the right break. (me)
 - [ ] **Protect the backend from abuse.** (me) Keep all secrets in the Worker, never in the app. Add Apple App Attest
       and Google Play Integrity checks to the profile service before launch, and tighten the rate limits.
@@ -162,7 +167,11 @@ Nothing here switches ntfy off. ntfy keeps working until the last step, so no on
 
 - [ ] **Bring an existing profile into the app.** (me) A person with a My alerts profile should not start over: let the app
       import it from the private profile link or a QR code on the My alerts page, keeping their breaks, size, wind, tide,
-      busy times and snooze.
+      busy times and snooze. **Built 2026-12-16** (branch `profile-import`): paste the private link (or just its code,
+      even inside a sentence), and the app shows the profile and can end a snooze. Only the link is kept, never the
+      private channel name; the link is checked before it goes near a web address and never appears in an error
+      message. 28 tests cover it, and I tried the screen in a browser against a stand-in service. **Not yet done:** a QR
+      code option, and the real test: bring in your own profile on your iPhone, then tick this.
 - [ ] **A "get the app" notice on the website and in the ntfy alerts.** (me, you approve each message) Messages to
       people's private channels are sent only with your explicit go-ahead.
 - [ ] **Pick a switch-off date** and tell people what it is, at least a few weeks ahead. (you)

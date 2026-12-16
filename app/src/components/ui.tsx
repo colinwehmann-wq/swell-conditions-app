@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type TextProps, type ViewProps } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type TextProps, type ViewProps } from 'react-native';
 
 import { BandStyle, Space, useTheme } from '@/constants/theme';
 import { bandIcon, type Band } from '@/data/latest';
@@ -50,6 +50,45 @@ export function Notice({ children }: { children: ReactNode }) {
   );
 }
 
+/** A full-width button: filled for the main action, outlined for the others, red text for one that removes something.
+ *  At least 44 points tall, so it is easy to hit, and it says it is busy or disabled to a screen reader. */
+export function Button({
+  title,
+  onPress,
+  kind = 'primary',
+  busy,
+  disabled,
+  hint,
+}: {
+  title: string;
+  onPress: () => void;
+  kind?: 'primary' | 'secondary' | 'danger';
+  busy?: boolean;
+  disabled?: boolean;
+  hint?: string;
+}) {
+  const t = useTheme();
+  const off = Boolean(disabled || busy);
+  const filled = kind === 'primary';
+  const ink = filled ? t.onLink : kind === 'danger' ? t.danger : t.link;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={hint}
+      accessibilityState={{ disabled: off, busy: Boolean(busy) }}
+      disabled={off}
+      onPress={onPress}
+      style={({ pressed }) => [
+        button.base,
+        filled ? { backgroundColor: t.link } : { borderColor: t.hair, borderWidth: 1 },
+        { opacity: off ? 0.5 : pressed ? 0.75 : 1 },
+      ]}>
+      {busy ? <ActivityIndicator color={ink} /> : <Text style={[button.text, { color: ink }]}>{title}</Text>}
+    </Pressable>
+  );
+}
+
 const text = StyleSheet.create({
   title: { fontSize: 28, lineHeight: 34, fontWeight: '700' },
   heading: { fontSize: 19, lineHeight: 25, fontWeight: '600' },
@@ -70,4 +109,9 @@ const pill = StyleSheet.create({
   compact: { paddingHorizontal: 9, paddingVertical: 3 },
   text: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
   textCompact: { fontSize: 13 },
+});
+
+const button = StyleSheet.create({
+  base: { minHeight: 48, borderRadius: 12, paddingHorizontal: Space.m, alignItems: 'center', justifyContent: 'center' },
+  text: { fontSize: 16, fontWeight: '600' },
 });

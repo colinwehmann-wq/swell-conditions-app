@@ -45,6 +45,19 @@ class SiteAddress(unittest.TestCase):
         self.assertIsNotNone(m)
         self.assertEqual(m.group(1), config.SITE_URL + "/")
 
+    def test_phone_app_talks_to_the_same_profile_service_as_the_website(self):
+        m = re.search(r"export const PROFILE_API = '([^']+)';", read("app", "src", "data", "profile.ts"))
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group(1), config.PROFILES_API)
+
+    def test_phone_app_reads_the_same_profile_id_shape_as_the_service(self):
+        # The service accepts exactly 22 characters from A-Z a-z 0-9 _ - (worker/src/index.js); the app must agree.
+        service = re.search(r"const ID_RE = (/[^/]+/)", read("worker", "src", "index.js"))
+        app = re.search(r"export const ID_RE = (/[^/]+/)", read("app", "src", "data", "profile.ts"))
+        self.assertIsNotNone(service)
+        self.assertIsNotNone(app)
+        self.assertEqual(app.group(1), service.group(1))
+
 
 class WorkerAllowsTheSite(unittest.TestCase):
     def test_new_address_is_allowed_or_my_alerts_and_feedback_stop_working(self):

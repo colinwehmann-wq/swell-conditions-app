@@ -10,8 +10,9 @@ ntfy retired later in favour of the app's own push.
 **It is** a viewer for the data the website already publishes. It proves the build approach, shows the real numbers on a
 real phone, and gives us something to react to.
 
-**It is not** the shippable app. It has no push alerts, no profile or FOMO guard, no accounts, no map, no photos and no
-store build. Apple's App Review guideline 4.2 rejects apps that are mostly a website, so the shippable version needs
+**It is not** the shippable app. It has no push alerts, no accounts, no map, no photos and no store build. (Update
+2026-12-16: a first My alerts screen has since been added: paste a private link to see your profile, your busy times
+and snooze, and end a snooze. It reads only; editing a profile is still on the website.) Apple's App Review guideline 4.2 rejects apps that are mostly a website, so the shippable version needs
 real native features (push, saved breaks, nearest break, a home-screen widget). The prototype is a stepping stone to
 those, not a submission.
 
@@ -95,5 +96,5 @@ Each step ends in something you can see on your phone. Rough size: a handful of 
 ## Not in this plan
 
 Push notifications (Firebase and Apple's push key, needs the developer accounts), moving existing ntfy users over,
-profile import, the map, widgets, store listings and submission. Those are Phases 3 to 7 of the checklist and start once
+the rest of profile editing, the map, widgets, store listings and submission. Those are Phases 3 to 7 of the checklist and start once
 the prototype looks right.

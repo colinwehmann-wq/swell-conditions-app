@@ -70,15 +70,15 @@ export class LatestError extends Error {}
 
 // ------------------------------------------------------------------ tolerant readers
 
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
-const asObj = (v: unknown): Obj => (isObj(v) ? v : {});
-const asArr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback);
-const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+export type Obj = Record<string, unknown>;
+export const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const asObj = (v: unknown): Obj => (isObj(v) ? v : {});
+export const asArr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const str = (v: unknown, fallback = ''): string => (typeof v === 'string' ? v : fallback);
+export const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const band = (v: unknown): Band => (v === 'green' || v === 'yellow' || v === 'orange' || v === 'red' ? v : 'red');
 
-const range = (v: unknown): FtRange | null =>
+export const range = (v: unknown): FtRange | null =>
   Array.isArray(v) && v.length === 2 && typeof v[0] === 'number' && typeof v[1] === 'number' ? [v[0], v[1]] : null;
 
 function words(v: unknown): Words {

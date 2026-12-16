@@ -153,9 +153,16 @@ equally good alternative if you prefer it.
       service. (me) **Read and resume are built** (see "Bring an existing profile" below). Still to do: changing the
       breaks, conditions and busy times from inside the app, and creating a profile there.
 - [ ] **Sign-in is not needed.** The anonymous profile keeps working. Store its private key in the phone's secure
-      storage, not in plain files. (me) **Not done yet:** the prototype keeps the profile id in the app's own private
-      storage (AsyncStorage), which is not the phone's Keychain. Moving it to `expo-secure-store` is a small change
-      behind one file (`app/src/data/profile-store.ts`) but needs a new package, so it waits for your OK.
+      storage, not in plain files. (me) **Built 2026-12-16** (branch `profile-import`): the link is kept in the
+      iPhone Keychain (Android Keystore) through `expo-secure-store` 58.0.4, readable only while the phone is unlocked
+      and never copied to a new phone through a backup. A link left in the first version's plain storage is moved
+      into the Keychain and deleted from the old place. Tests cover the move, including the case where the Keychain
+      refuses. The browser preview falls back to ordinary storage, because browsers have no Keychain. **Not yet
+      checked on a phone:** bring a profile in, close the app completely and reopen it; it should still be there. Then
+      tick this.
+      **Worth knowing for the privacy page:** on iPhone, Keychain items survive deleting the app and come back if the
+      app is reinstalled. "Remove from this phone" is what clears the link, so say so when the app's privacy policy
+      is written.
 - [ ] **Deep links** so a notification opens the right break. (me)
 - [ ] **Protect the backend from abuse.** (me) Keep all secrets in the Worker, never in the app. Add Apple App Attest
       and Google Play Integrity checks to the profile service before launch, and tighten the rate limits.

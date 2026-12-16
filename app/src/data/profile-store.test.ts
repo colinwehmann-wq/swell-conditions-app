@@ -62,3 +62,54 @@ test('storage that fails never throws: it just means no profile is remembered', 
   assert.equal(await loadProfileId(brokenStore), null);
   await forgetProfile(brokenStore);
 });
+
+// ---------------------------------------------------------------- moving a link out of the first version's plain storage
+
+test('a link in secure storage wins, and the old place is not touched', async () => {
+  const secure = memoryStore({ [PROFILE_KEY]: ID });
+  const old = memoryStore({ [PROFILE_KEY]: 'ZyXwVuTsRqPoNmLkJiHgFe' });
+  assert.equal(await loadProfileId(secure, old), ID);
+  assert.deepEqual(old.data, { [PROFILE_KEY]: 'ZyXwVuTsRqPoNmLkJiHgFe' });
+});
+
+test('a link found only in the old plain storage is moved to secure storage and deleted from the old place', async () => {
+  const secure = memoryStore();
+  const old = memoryStore({ [PROFILE_KEY]: ID });
+  assert.equal(await loadProfileId(secure, old), ID);
+  assert.deepEqual(secure.data, { [PROFILE_KEY]: ID });
+  assert.deepEqual(old.data, {}, 'no copy is left lying around unprotected');
+  assert.equal(await loadProfileId(secure, old), ID, 'and it is still found next time');
+});
+
+test('if secure storage refuses, the link still works this time and the old copy is kept, never lost', async () => {
+  const old = memoryStore({ [PROFILE_KEY]: ID });
+  assert.equal(await loadProfileId(brokenStore, old), ID);
+  assert.deepEqual(old.data, { [PROFILE_KEY]: ID });
+});
+
+test('a damaged value in the old place is not moved', async () => {
+  const secure = memoryStore();
+  const old = memoryStore({ [PROFILE_KEY]: 'garbage' });
+  assert.equal(await loadProfileId(secure, old), null);
+  assert.deepEqual(secure.data, {});
+});
+
+test('nothing anywhere means no profile, and without an old place nothing changes', async () => {
+  assert.equal(await loadProfileId(memoryStore(), memoryStore()), null);
+  assert.equal(await loadProfileId(memoryStore({ [PROFILE_KEY]: ID })), ID);
+});
+
+test('forgetting clears both places', async () => {
+  const secure = memoryStore({ [PROFILE_KEY]: ID });
+  const old = memoryStore({ [PROFILE_KEY]: ID });
+  await forgetProfile(secure, old);
+  assert.deepEqual(secure.data, {});
+  assert.deepEqual(old.data, {});
+});
+
+test('forgetting works even if one of the places is unreachable', async () => {
+  const secure = memoryStore({ [PROFILE_KEY]: ID });
+  await forgetProfile(brokenStore, secure);
+  assert.deepEqual(secure.data, {});
+  await forgetProfile(brokenStore, brokenStore);
+});

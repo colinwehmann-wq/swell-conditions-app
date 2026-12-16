@@ -1,11 +1,11 @@
 // The profile this phone has brought in: loading it at start, bringing one in from a pasted link, ending a snooze, and
 // removing it. All the rules live in profile.ts and profile-store.ts (and are tested there); this only holds the state.
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
 import { ProfileError, ProfileNotFound, fetchProfile, parseProfileLink, resumeAlerts, type MyProfile } from './profile';
 import { forgetProfile, loadProfileId, saveProfileId } from './profile-store';
+import { legacyStore, secretStore } from './secure-storage';
 
 export type ProfileState =
   | { phase: 'loading' }
@@ -26,7 +26,7 @@ export function useMyProfile() {
   /** Read the saved id and fetch its profile. A profile that no longer exists is forgotten; a service that is down is not. */
   const load = useCallback(
     () =>
-      loadProfileId(AsyncStorage).then(async (id) => {
+      loadProfileId(secretStore, legacyStore).then(async (id) => {
         if (!id) {
           setState({ phase: 'none', message: null });
           return;
@@ -36,7 +36,7 @@ export function useMyProfile() {
           setState({ phase: 'ready', profile, remembered: true, message: null });
         } catch (e) {
           if (e instanceof ProfileNotFound) {
-            await forgetProfile(AsyncStorage);
+            await forgetProfile(secretStore, legacyStore);
             setState({ phase: 'none', message: 'That profile no longer exists on the website, so it has been removed from this phone.' });
           } else {
             setState({ phase: 'failed', message: message(e) });
@@ -57,7 +57,7 @@ export function useMyProfile() {
     setWorking(true);
     try {
       const profile = await fetchProfile(fetch, id);
-      const remembered = await saveProfileId(AsyncStorage, id);
+      const remembered = await saveProfileId(secretStore, id);
       setState({ phase: 'ready', profile, remembered, message: null });
       return null;
     } catch (e) {
@@ -92,7 +92,7 @@ export function useMyProfile() {
   }, [state]);
 
   const forget = useCallback(async () => {
-    await forgetProfile(AsyncStorage);
+    await forgetProfile(secretStore, legacyStore);
     setState({ phase: 'none', message: null });
   }, []);
 

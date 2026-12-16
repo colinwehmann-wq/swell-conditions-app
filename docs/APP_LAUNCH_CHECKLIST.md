@@ -117,7 +117,12 @@ equally good alternative if you prefer it.
       surf height" explanation. Check it on small and large phones. The prototype already uses the site's colours,
       rating words and the swell-versus-surf explanation; still to check: dark mode and small and large phones.
 - [ ] **App icon and splash screen.** (you or a designer; I can draft options) A 1024 by 1024 icon with no
-      transparency, plus a simple launch screen. The prototype still shows Expo's placeholder icon.
+      transparency, plus a simple launch screen. **Drafted 2026-12-16 from the site's mark** (deep water with two white
+      swells), so the app and the site match: the iPhone icon, Android's three layers (background, foreground and a
+      one-colour version for themed icons), the splash image and the web favicon. `python3 tools/make_icons.py --app`
+      redraws them. Checked on mock-ups of the iPhone's rounded square and Android's circle, not on a device: Expo Go
+      shows its own icon, so the real one appears only in a standalone or development build. **Still to do:** you
+      approve it (or want changes) and we look at it on the iPhone simulator or a real build.
 - [ ] **Decide the native extras that make it worth installing.** (you) Good candidates: push alerts, a home-screen
       widget showing your top break, "nearest break to me" (asks location permission), and saved favorites that work
       offline. These also help with Apple's review.

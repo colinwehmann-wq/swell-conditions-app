@@ -1,6 +1,6 @@
 # From website to App Store and Google Play: the checklist
 
-What it takes to turn Swell Check into an app people can download on iPhone and Android. This is a plan and a
+What it takes to turn Swellpeak (formerly Swell Check) into an app people can download on iPhone and Android. This is a plan and a
 checklist, not legal or tax advice. Fees and store rules change: the items marked **verify** are ones to confirm on the
 store's own page before paying or relying on them.
 
@@ -16,6 +16,20 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
 - **Alerts.** Today they go out through ntfy. The app will need its own push route (see Phase 3).
 - **Rules and records.** A license, a NOTICE file for third-party credits, and a plan for what stays public
   ([PUBLIC_VS_PRIVATE_PLAN.md](PUBLIC_VS_PRIVATE_PLAN.md)).
+- **A working prototype.** The `app/` folder holds a read-only Expo app (Today, Break and About screens, with the
+  last data kept on the phone as an offline copy). It was tested on an iPhone 14 through Expo Go on 2026-12-14.
+  Plan: [APP_PROTOTYPE_PLAN.md](APP_PROTOTYPE_PLAN.md).
+
+## Where things stand (updated 2026-12-16)
+
+- **Done:** the Phase 0 decisions except the launch region; the name (Swellpeak); the domain `swellpeak.app`, with
+  the site moved onto it and the old address redirecting; the privacy page; the license; the read-only prototype.
+- **Next, and it gates most of the rest (you):** the Apple Developer and Google Play accounts and a support email.
+  Push alerts need a real build, which needs the Apple account, and Google's closed-test clock only starts after
+  its account exists.
+- **Can be built now without accounts (me):** the app icon and splash, My alerts and "bring an existing profile
+  into the app", the "update required" switch, and deep links.
+- **Still open on the name:** a search for spelling variants, the lawyer review, and `swellpeak.com`.
 
 ## Phase 0: decisions to make first
 
@@ -38,23 +52,33 @@ console) or **(me)** when I can build or draft it. Tick the boxes as you go.
       against the US App Store, `.com` and `.io` registries and web and trademark searches. Swellpeak had no App Store
       title, no web or trademark hit, and a free `.io`. Its `.com` is registered (since January 2023, Swedish hosting,
       no site loading).
-- [ ] **Official trademark search for SWELLPEAK and SWELL PEAK.** (you) At tmsearch.uspto.gov, in the software and
-      information-service classes. My earlier searches could not query the USPTO's own database, and "Swell" is crowded
-      (for example Surfline's swell and wind chart software marks). Do this before paying for a logo.
+- [ ] **Official trademark search for SWELLPEAK and SWELL PEAK.** (you, I can search) **Exact-name search done
+      2026-12-15 on tmsearch.uspto.gov:** no record, live or dead, for SWELLPEAK. For SWELL PEAK, the only mark with both
+      words is SWELL PEAKX (serial 99149517, registered, class 41 life coaching, an individual owner). Live SWELL marks in
+      software and related classes include Anecure's (88632179, downloadable software and mobile apps), Swell Commerce's
+      (97537233), two pending AI-software filings by Huan Ho (99866884, 99866888) and SWELL PASS (50104562); SurfStitch
+      holds SWELL for surf clothing (75983581). **Still to do:** spelling variants (SWELLPEEK, SWELL PEEK, SWELPEAK),
+      logo and state marks, and a trademark attorney's opinion before paying for a logo or launching. This is not legal
+      advice.
 - [ ] **Reserve the app name in App Store Connect** as soon as the Apple developer account is active. (you) Apple
       assigns names first come, first served, so do not wait.
-- [ ] **Find out about `swellpeak.com`.** (you) It is registered and not serving a site. Ask the registrar about a
-      purchase, or settle for `swellpeak.io` or a `.app` domain (not yet checked).
+- [ ] **Find out about `swellpeak.com`.** (you) It is registered (since 2023-01-04), paid through 2027-01-04, and not
+      serving a site. If it is not renewed, a release would come around mid to late March 2027 at the earliest. Options:
+      a backorder service, a domain broker or a buy request through a registrar. Do not count on it; `swellpeak.app`
+      is the address in use. Not worth paying a premium until the name clears the trademark check.
 - [ ] **Social handles.** (you) Check Instagram, TikTok and similar for "swellpeak".
 - [x] **Website renamed from Swell Check to Swellpeak.** (me) Done 2026-12-13 for everything people see: the site, the
       installed-app name, alert and snooze notification titles, README, LICENSE and NOTICE. Kept on purpose: the
       repository and web address (`swell-conditions-app`), the profile service address, and the public ntfy channel
-      names, because changing them would break existing links, installs and subscriptions. Move the address once the
-      Swellpeak domain is secured, with a redirect from the old one.
+      names, because changing them would break existing links, installs and subscriptions. The address moved to
+      `swellpeak.app` on 2026-12-16 (next item), with the old address redirecting to it.
 - [x] **Domain name.** (you) `swellpeak.app` was registered at Cloudflare on 2026-12-16 for one year (paid through
-      2027-12-16; turn on auto-renew). Needed for a support page, privacy policy and a clean web address.
-      `swellpeak.com` belongs to someone else and expires 2027-01-04; a release would come around mid to late March
-      2027 at the earliest and is not to be counted on. Moving the site onto it: `docs/CUSTOM_DOMAIN_PLAN.md`.
+      2027-12-16; turn on auto-renew). **The site moved onto it the same day:** four A records and a `www` CNAME at
+      Cloudflare (DNS only), the custom domain set in GitHub Pages, a valid HTTPS certificate, the Worker deployed to
+      allow the new address (and the old one), and the visitor counter confirmed to count visits to the new address.
+      The old `github.io` address redirects to it. The plan is in [CUSTOM_DOMAIN_PLAN.md](CUSTOM_DOMAIN_PLAN.md).
+      When last checked, plain `http` did not yet redirect to `https`, although "Enforce HTTPS" was ticked; browsers
+      force `https` for `.app` addresses anyway. Recheck it.
 - [ ] **Support email address.** (you) Both stores require a way for users to reach you. Use a dedicated address, not
       your personal one.
 - [ ] **Apple Developer Program.** (you) The membership is $99 a year for individuals and organizations (**verify** the
@@ -87,24 +111,29 @@ equally good alternative if you prefer it.
 
 - [ ] **Decide the first-release screens.** (you, I can draft) Suggested: Today (best breaks right now), a Break page
       (rating, swell, surf estimate, tide, wind, hourly), the week outlook, My alerts (breaks, size, busy times,
-      snooze) and About.
+      snooze) and About. The prototype has Today, Break (with the hourly strip and week outlook) and About; My alerts
+      is the missing one.
 - [ ] **Mobile design pass.** (me) Reuse the site's look: colors, dark mode, rating words, the "swell height versus
-      surf height" explanation. Check it on small and large phones.
+      surf height" explanation. Check it on small and large phones. The prototype already uses the site's colours,
+      rating words and the swell-versus-surf explanation; still to check: dark mode and small and large phones.
 - [ ] **App icon and splash screen.** (you or a designer; I can draft options) A 1024 by 1024 icon with no
-      transparency, plus a simple launch screen.
+      transparency, plus a simple launch screen. The prototype still shows Expo's placeholder icon.
 - [ ] **Decide the native extras that make it worth installing.** (you) Good candidates: push alerts, a home-screen
       widget showing your top break, "nearest break to me" (asks location permission), and saved favorites that work
       offline. These also help with Apple's review.
-- [ ] **Accessibility.** (me) Text sizing, screen-reader labels, color contrast. Both stores look at this.
+- [ ] **Accessibility.** (me) Text sizing, screen-reader labels, color contrast. Both stores look at this. The
+      prototype gives every rating an icon as well as a colour; no full pass has been done yet.
 
 ## Phase 3: build
 
-- [ ] **Create the app project** and connect it to `data/latest.json` for all forecast data. (me) The first piece is a
-      read-only prototype you test on your own iPhone with Expo Go; the plan is in
-      [APP_PROTOTYPE_PLAN.md](APP_PROTOTYPE_PLAN.md) (written 2026-12-13, nothing downloaded or built yet).
-- [ ] **Build the screens** from Phase 2. (me)
-- [ ] **Offline and error states.** (me) Last good data shown with a clear "updated at" time when the network or the
-      site is down.
+- [x] **Create the app project** and connect it to `data/latest.json` for all forecast data. (me) Done 2026-12-14
+      (Expo SDK 58, TypeScript, Expo Router) and merged. It reads the published file and tolerates missing or odd
+      fields; 21 tests cover the data layer. Plan: [APP_PROTOTYPE_PLAN.md](APP_PROTOTYPE_PLAN.md).
+- [ ] **Build the screens** from Phase 2. (me) Today, Break and About are built. Still to build: My alerts, and the
+      app icon and design polish above.
+- [x] **Offline and error states.** (me) Done 2026-12-14: the last good data is kept on the phone, shown at once on
+      the next open, and a notice says so when it cannot refresh. Tested in code, and on your iPhone only for the
+      failed-refresh notice; the saved-copy path needs a standalone build to test for real.
 - [ ] **Push notifications.** (me, with accounts from you) This replaces ntfy for app users.
   - [ ] Create a Firebase project (free) for Android and iPhone push delivery. (you)
   - [ ] Create an Apple push key in your Apple account and upload it to Firebase. (you)
@@ -152,16 +181,20 @@ Nothing here switches ntfy off. ntfy keeps working until the last step, so no on
       button covers this; keep it easy to find.
 - [ ] **Content rating questionnaires** for both stores. (you)
 - [ ] **Export compliance answer** for Apple (the app uses standard encryption only). (you)
-- [ ] **Credits screen** listing data sources, the map library and the photo credits and licenses from
-      [NOTICE.md](../NOTICE.md). The Creative Commons photos require attribution inside the app too. (me)
+- [x] **Credits screen** listing data sources, the map library and the photo credits and licenses from
+      [NOTICE.md](../NOTICE.md). The Creative Commons photos require attribution inside the app too. (me) The
+      prototype's About screen lists the data sources. **Re-open this** when photos or a map are added to the app, since
+      those need their own credits.
 - [ ] **Safety wording.** (me) Surf conditions are an estimate, not a safety guarantee. Say so on the first screen and in
-      the store description.
+      the store description. The prototype says so on About and in the break page footnote; not yet on the first
+      screen or in a store description.
 
 ## Phase 5: testing
 
 - [ ] **Test on the iOS Simulator and an Android emulator.** (me)
 - [ ] **Test on real phones.** (you) You have an iPhone 14. Borrow an Android phone from a friend for a few days if you
-      can: push behavior differs.
+      can: push behavior differs. The prototype has run on your iPhone 14 through Expo Go; push and a standalone build
+      have not been tested, and Android has not been tried.
 - [ ] **TestFlight (Apple's beta system).** (you invite, I prepare the build) Internal testers need no review. External
       testers need a short beta review.
 - [ ] **Google Play closed test.** (you) A new personal developer account (created after November 13, 2023) must run a
@@ -187,7 +220,7 @@ Nothing here switches ntfy off. ntfy keeps working until the last step, so no on
       and rejections are common the first time. Plan for one or two rounds of fixes.
 - [ ] **Apply for production access on Google Play** after the closed test. (you)
 - [ ] **Phased release.** (you) Roll out to a small share of people first if the store offers it.
-- [ ] **Soft launch** to the friends already using Swell Check, then the broader San Diego surf community.
+- [ ] **Soft launch** to the friends already using My alerts, then the broader San Diego surf community.
 
 ## Phase 8: after launch
 
@@ -199,6 +232,8 @@ Nothing here switches ntfy off. ntfy keeps working until the last step, so no on
 - [ ] **Yearly chores.** (you) Renew the Apple membership each year, watch for store policy emails, and renew the GitHub
       token the Worker uses before it expires on October 17, 2027.
 - [ ] **Re-check forecast data terms** if you add ads or charge for anything.
+- [ ] **Take the old `github.io` address out of the Worker's allowed list.** (me) It was kept on 2026-12-16 so both
+      addresses work during the move; remove it no earlier than 2027-01-15 (30 days), then deploy the Worker.
 
 ## Rough costs
 
@@ -225,8 +260,9 @@ These are estimates for part-time work, not promises.
 
 ## What I would do first
 
-1. Make the Phase 0 decisions, especially free versus paid and the build approach.
-2. Check the name "Swell Check" and register a domain.
-3. Start the Apple enrollment and the Play Console account.
+1. Make the Phase 0 decisions, especially free versus paid and the build approach. **Done**, except the launch region.
+2. Check the name and register a domain. **Done:** Swellpeak and `swellpeak.app`, with the trademark variants and the
+   lawyer review still open.
+3. Start the Apple enrollment and the Play Console account. **Open, and now the main blocker.**
 4. While those wait, I build the privacy policy page and a simple prototype app reading `latest.json`, so you can hold
-   it on your phone before spending more time.
+   it on your phone before spending more time. **Done.**

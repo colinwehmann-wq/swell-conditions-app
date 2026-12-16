@@ -54,6 +54,81 @@ def run(values=(), profiles=(), ids=(), degs=(), base=None):
     return json.loads(out.stdout)
 
 
+# Runs the page's keepUnshown, then the Worker's own validator (worker/src/validate.js) over the result, so the two cannot drift.
+KEEP_RUNNER = """
+const P = require(process.argv[1]);
+const input = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+import(process.argv[2]).then(({ clean }) => {
+  const out = input.cases.map(c => {
+    const before = JSON.stringify([c.built, c.stored]);
+    const kept = P.keepUnshown(c.built, c.stored);
+    const after = JSON.stringify([c.built, c.stored]);
+    return { kept, untouched: before === after, cleaned: clean(kept), naive: clean(Object.assign({}, c.built, { overrides: (c.stored || {}).overrides })) };
+  });
+  process.stdout.write(JSON.stringify(out));
+});
+"""
+VALIDATE_JS = os.path.join(ROOT, "worker", "src", "validate.js")
+
+
+def keep(*cases):
+    out = subprocess.run([NODE, "-e", KEEP_RUNNER, PROFILE_JS, VALIDATE_JS],
+                         input=json.dumps({"cases": [{"built": b, "stored": st} for b, st in cases]}),
+                         capture_output=True, text=True, timeout=60, check=True)
+    return json.loads(out.stdout)
+
+
+def built(breaks=("swamis", "windansea")):
+    return run([dict(GOOD, breaks=list(breaks))])["built"][0]["profile"]
+
+
+OVERRIDES = {"windansea": {"height_ft": [4, 8]}, "swamis": {"period_min_s": 12, "wind": "any"}}
+
+
+@unittest.skipUnless(NODE, "Node is not installed")
+class SavingKeepsWhatTheFormCannotShow(unittest.TestCase):
+    """The service replaces the whole profile on a save, and the form has no control for a name or a break's own
+    settings. A save used to erase both."""
+
+    def test_the_name_and_break_settings_survive_a_save(self):
+        r = keep((built(), {"name": "Colin", "overrides": OVERRIDES}))[0]
+        self.assertEqual(r["kept"]["name"], "Colin")
+        self.assertEqual(r["kept"]["overrides"], OVERRIDES)
+        self.assertTrue(r["cleaned"]["ok"], r["cleaned"])
+        self.assertEqual(r["cleaned"]["profile"]["name"], "Colin")
+        self.assertEqual(r["cleaned"]["profile"]["overrides"]["windansea"], {"height_ft": [4, 8]})
+        self.assertEqual(r["cleaned"]["profile"]["overrides"]["swamis"]["period_min_s"], 12)
+
+    def test_what_the_form_does_change_is_not_overridden(self):
+        r = keep((built(), {"name": "Colin", "overrides": OVERRIDES, "prefs": {"height_ft": [9, 9]}, "breaks": ["blacks"]}))[0]
+        self.assertEqual(r["kept"]["breaks"], ["swamis", "windansea"])
+        self.assertEqual(r["kept"]["prefs"]["height_ft"], [3, 6])
+
+    def test_a_break_taken_off_the_list_loses_its_own_settings_so_the_service_accepts_the_save(self):
+        r = keep((built(["swamis"]), {"overrides": OVERRIDES}))[0]
+        self.assertEqual(list(r["kept"]["overrides"]), ["swamis"])
+        self.assertTrue(r["cleaned"]["ok"], r["cleaned"])
+        # the reason it matters: sending the old settings as they were is refused
+        self.assertFalse(r["naive"]["ok"])
+        self.assertTrue(any("not in this profile" in e for e in r["naive"]["errors"]), r["naive"])
+
+    def test_a_new_profile_or_one_with_nothing_hidden_is_unchanged(self):
+        for stored in (None, {}, {"name": "", "overrides": {}}):
+            r = keep((built(), stored))[0]
+            self.assertEqual(r["kept"]["overrides"], {})
+            self.assertNotIn("name", r["kept"])
+            self.assertTrue(r["cleaned"]["ok"])
+
+    def test_odd_stored_values_are_ignored_not_trusted(self):
+        for stored in ({"name": 7, "overrides": []}, {"name": None, "overrides": "x"}, "text", 5):
+            r = keep((built(), stored))[0]
+            self.assertEqual(r["kept"]["overrides"], {}, stored)
+            self.assertNotIn("name", r["kept"], stored)
+
+    def test_the_inputs_are_not_changed(self):
+        self.assertTrue(keep((built(), {"name": "Colin", "overrides": OVERRIDES}))[0]["untouched"])
+
+
 @unittest.skipUnless(NODE, "Node is not installed")
 class FormLogic(unittest.TestCase):
     def build(self, **over):
@@ -220,6 +295,17 @@ def page():
 
 
 class ProfilePage(unittest.TestCase):
+    def test_a_save_goes_through_keep_unshown_and_the_remembered_profile_is_cleared_on_delete(self):
+        # The submit handler needs a browser, so check the wiring in the source: the profile sent on a save is the one
+        # keepUnshown built, the busy-times check looks at what was sent, and a delete forgets the remembered profile.
+        js = open(PROFILE_JS, encoding="utf-8").read()
+        self.assertIn("var toSend = keepUnshown(built.profile, loaded);", js)
+        self.assertIn("call('PUT', '/api/profile/' + id, toSend)", js)
+        self.assertIn("call('POST', '/api/profile', toSend)", js)
+        self.assertNotIn("built.profile)", js.replace("keepUnshown(built.profile, loaded)", "").replace("busyKept(built.profile", ""))
+        self.assertIn("loaded = data.profile || null;", js)
+        self.assertIn("id = null; topic = null; loaded = null; store(null);", js)
+
     def test_every_break_can_be_picked(self):
         html = page()
         for s in config.SPOTS:

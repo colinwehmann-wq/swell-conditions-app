@@ -217,7 +217,7 @@ test("tapping snooze sends one confirmation to that person's own channel and now
   assert.equal(url, `https://ntfy.sh/${made.topic}`);
   assert.equal(init.method, "POST");
   assert.equal(init.headers.Title, "Swellpeak alerts snoozed");
-  assert.equal(init.headers.Click, `${SITE}/swell-conditions-app/profile/`);
+  assert.equal(init.headers.Click, "https://swellpeak.app/profile/");
   assert.match(init.body, /paused until Sun 4:00 AM \(Pacific\)/);
   assert.match(init.body, /Tap Undo if that was a mistake/);
   assert.equal(init.headers.Actions, `http, Undo, https://api.example.test/api/unsnooze/${made.topic}/${token}, method=POST, clear=true`);

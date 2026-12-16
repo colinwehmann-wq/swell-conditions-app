@@ -4,7 +4,7 @@
 // The file has no version number and may gain or lose fields, so everything here tolerates a missing or odd value
 // instead of throwing: a surprise in one field should dim one line on a screen, never crash the app.
 
-export const SITE_URL = 'https://colinwehmann-wq.github.io/swell-conditions-app/';
+export const SITE_URL = 'https://swellpeak.app/';
 export const LATEST_URL = SITE_URL + 'data/latest.json';
 export const PRIVACY_URL = SITE_URL + 'privacy/';
 

@@ -123,6 +123,24 @@
     };
   }
 
+  /* The form has no control for a profile's name or for a break's own settings ("overrides"), but the service replaces the
+     whole profile on a save, so a save that leaves them out would erase them. Carry them over from the profile that was
+     loaded. An override for a break that is no longer picked is dropped, because the service refuses one for a break
+     that is not in the profile. `built` and `stored` are not changed; a new copy is returned. */
+  function keepUnshown(built, stored) {
+    var out = JSON.parse(JSON.stringify(built));
+    out.overrides = {};
+    if (!stored || typeof stored !== 'object') return out;
+    if (typeof stored.name === 'string' && stored.name) out.name = stored.name;
+    var old = stored.overrides;
+    if (old && typeof old === 'object' && !Array.isArray(old)) {
+      Object.keys(old).forEach(function (slug) {
+        if (out.breaks.indexOf(slug) !== -1) out.overrides[slug] = JSON.parse(JSON.stringify(old[slug]));
+      });
+    }
+    return out;
+  }
+
   /* Starting points for the conditions, so nobody starts from a blank form. They set size, period and wind only:
      the person's breaks, direction, tide and alert settings stay as they are. Sizes are swell height at the
      offshore buoy, not wave face. */
@@ -208,7 +226,7 @@
   var api = {
     DIRECTIONS: DIRECTIONS, DEFAULTS: DEFAULTS, buildProfile: buildProfile, valuesFromProfile: valuesFromProfile,
     subscribeLinks: subscribeLinks, validId: validId, nearestDirection: nearestDirection,
-    PRESETS: PRESETS, applyPreset: applyPreset, hourLabel: hourLabel, busyKept: busyKept, snoozeLabel: snoozeLabel, DAY_NAMES: DAY_NAMES, MAX_BUSY: MAX_BUSY, NEW_BUSY: NEW_BUSY
+    keepUnshown: keepUnshown, PRESETS: PRESETS, applyPreset: applyPreset, hourLabel: hourLabel, busyKept: busyKept, snoozeLabel: snoozeLabel, DAY_NAMES: DAY_NAMES, MAX_BUSY: MAX_BUSY, NEW_BUSY: NEW_BUSY
   };
 
   // ----------------------------------------------------------------------------- the page
@@ -227,6 +245,7 @@
   var deleteBtn = rootEl.querySelector('[data-pf-delete]');
   var id = null;
   var topic = null;
+  var loaded = null;                     // the profile as the service last sent it, so a save can keep what the form cannot show
 
   function store(value) {
     try { if (value) localStorage.setItem(KEY, value); else localStorage.removeItem(KEY); } catch (e) { /* private mode: the link still works */ }
@@ -410,6 +429,7 @@
   function adopt(data) {
     id = data.id;
     topic = data.topic;
+    loaded = data.profile || null;
     snoozeKey = data.snooze || null;
     store(id);
     if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
@@ -450,12 +470,13 @@
     if (built.errors) return;
     saveBtn.disabled = true;
     say('Saving…');
-    var req = id ? call('PUT', '/api/profile/' + id, built.profile) : call('POST', '/api/profile', built.profile);
+    var toSend = keepUnshown(built.profile, loaded);
+    var req = id ? call('PUT', '/api/profile/' + id, toSend) : call('POST', '/api/profile', toSend);
     req.then(function (r) {
       saveBtn.disabled = false;
       if (r.status === 200 || r.status === 201) {
         adopt(r.data);
-        if (!busyKept(built.profile, r.data.profile)) say('Saved, but your busy times were not kept. The profile service may be updating; try saving again in a few minutes.');
+        if (!busyKept(toSend, r.data.profile)) say('Saved, but your busy times were not kept. The profile service may be updating; try saving again in a few minutes.');
         else say(r.status === 201 ? 'Saved. Now subscribe below so the alerts reach your phone.' : 'Saved.');
         savedEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       } else if (r.status === 429) {
@@ -473,7 +494,7 @@
     if (!id || !window.confirm('Delete your profile? You will stop getting alerts.')) return;
     call('DELETE', '/api/profile/' + id).then(function (r) {
       if (r.status === 204 || r.status === 404) {
-        id = null; topic = null; store(null);
+        id = null; topic = null; loaded = null; store(null);
         history.replaceState(null, '', location.pathname);
         savedEl.hidden = true; deleteBtn.hidden = true;
         fillForm(valuesFromProfile(null));

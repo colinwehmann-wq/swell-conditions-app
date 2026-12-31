@@ -120,8 +120,9 @@ About 6 to 8 working sessions, part-time. Steps 2 to 4 can be reordered.
 
 1. **Scope.** Is the list above right for version 1 (everything the website edits, no names, no per-break settings, no
    new profiles, no deleting)? I recommend yes.
-2. **Fix the website's save?** Make it keep the `overrides` and `name` it did not touch. It is a few lines in
-   `profile.js`, with a test, and changes nothing a person can see today. I recommend yes, as its own small change.
+2. **Fix the website's save?** **Done 2026-12-16** (branch `website-save-keeps-hidden-fields`): a save now keeps the
+   `name` and the per-break settings it does not show, and drops a break's settings only when that break is taken off the
+   list. The page remembers the profile as the service last sent it, and `keepUnshown` merges it into what the form builds.
 3. **Worker change for two editors?** Reject a save if the profile changed since it was loaded. It needs a Worker deploy.
    I recommend yes, at step 5.
 4. **Starting points.** Include the four presets in the app? I recommend yes: new people should not face a blank form.
